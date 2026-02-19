@@ -809,6 +809,250 @@ async def get_today_reflection(authorization: Optional[str] = None, session_toke
     
     return BereketReflection(**reflection_doc)
 
+QURAN_SURAHS = [
+    {"number": 1, "name": "Al-Fatihah", "name_ar": "الفاتحة", "juz": 1},
+    {"number": 2, "name": "Al-Baqarah", "name_ar": "البقرة", "juz": 1},
+    {"number": 3, "name": "Ali 'Imran", "name_ar": "آل عمران", "juz": 3},
+    {"number": 4, "name": "An-Nisa", "name_ar": "النساء", "juz": 4},
+    {"number": 5, "name": "Al-Ma'idah", "name_ar": "المائدة", "juz": 6},
+    {"number": 6, "name": "Al-An'am", "name_ar": "الأنعام", "juz": 7},
+    {"number": 7, "name": "Al-A'raf", "name_ar": "الأعراف", "juz": 8},
+    {"number": 8, "name": "Al-Anfal", "name_ar": "الأنفال", "juz": 9},
+    {"number": 9, "name": "At-Tawbah", "name_ar": "التوبة", "juz": 10},
+    {"number": 10, "name": "Yunus", "name_ar": "يونس", "juz": 11},
+]
+
+@api_router.get("/quran/juz/progress")
+async def get_juz_progress(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    juz_progress = []
+    for juz_num in range(1, 31):
+        progress_doc = await db.quran_juz_progress.find_one(
+            {"user_id": user.user_id, "juz_number": juz_num},
+            {"_id": 0}
+        )
+        
+        if progress_doc:
+            if isinstance(progress_doc.get('created_at'), str):
+                progress_doc['created_at'] = datetime.fromisoformat(progress_doc['created_at'])
+            juz_progress.append(progress_doc)
+        else:
+            juz_progress.append({
+                "juz_number": juz_num,
+                "completed": False,
+                "completion_date": None
+            })
+    
+    return juz_progress
+
+@api_router.post("/quran/juz/update")
+async def update_juz_progress(update: QuranJuzUpdate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    existing = await db.quran_juz_progress.find_one({
+        "user_id": user.user_id,
+        "juz_number": update.juz_number
+    })
+    
+    if existing:
+        await db.quran_juz_progress.update_one(
+            {"user_id": user.user_id, "juz_number": update.juz_number},
+            {"$set": {
+                "completed": update.completed,
+                "completion_date": today if update.completed else None
+            }}
+        )
+    else:
+        progress_id = f"juz_progress_{uuid.uuid4().hex[:12]}"
+        progress_doc = {
+            "progress_id": progress_id,
+            "user_id": user.user_id,
+            "juz_number": update.juz_number,
+            "completed": update.completed,
+            "completion_date": today if update.completed else None,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.quran_juz_progress.insert_one(progress_doc)
+    
+    updated = await db.quran_juz_progress.find_one({
+        "user_id": user.user_id,
+        "juz_number": update.juz_number
+    }, {"_id": 0})
+    
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    
+    return QuranJuzProgress(**updated)
+
+@api_router.get("/quran/surahs")
+async def get_quran_surahs():
+    return QURAN_SURAHS
+
+@api_router.get("/quran/surah/progress")
+async def get_surah_progress(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    surah_progress_docs = await db.quran_surah_progress.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).to_list(200)
+    
+    for doc in surah_progress_docs:
+        if isinstance(doc.get('created_at'), str):
+            doc['created_at'] = datetime.fromisoformat(doc['created_at'])
+    
+    return surah_progress_docs
+
+@api_router.post("/quran/surah/update")
+async def update_surah_progress(update: QuranSurahUpdate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    surah = next((s for s in QURAN_SURAHS if s["number"] == update.surah_number), None)
+    if not surah:
+        raise HTTPException(status_code=404, detail="Surah not found")
+    
+    existing = await db.quran_surah_progress.find_one({
+        "user_id": user.user_id,
+        "surah_number": update.surah_number
+    })
+    
+    update_data = {}
+    if update.reading_completed is not None:
+        update_data["reading_completed"] = update.reading_completed
+    if update.memorization_status is not None:
+        update_data["memorization_status"] = update.memorization_status
+        update_data["last_reviewed"] = today
+    if update.notes is not None:
+        update_data["notes"] = update.notes
+    
+    if existing:
+        await db.quran_surah_progress.update_one(
+            {"user_id": user.user_id, "surah_number": update.surah_number},
+            {"$set": update_data}
+        )
+    else:
+        progress_id = f"surah_progress_{uuid.uuid4().hex[:12]}"
+        progress_doc = {
+            "progress_id": progress_id,
+            "user_id": user.user_id,
+            "surah_number": update.surah_number,
+            "surah_name": surah["name"],
+            "reading_completed": update.reading_completed if update.reading_completed is not None else False,
+            "memorization_status": update.memorization_status if update.memorization_status is not None else "not_started",
+            "notes": update.notes,
+            "last_reviewed": today if update.memorization_status else None,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.quran_surah_progress.insert_one(progress_doc)
+    
+    updated = await db.quran_surah_progress.find_one({
+        "user_id": user.user_id,
+        "surah_number": update.surah_number
+    }, {"_id": 0})
+    
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    
+    return QuranSurahProgress(**updated)
+
+@api_router.get("/quran/stats")
+async def get_quran_stats(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    juz_completed = await db.quran_juz_progress.count_documents({
+        "user_id": user.user_id,
+        "completed": True
+    })
+    
+    surahs_read = await db.quran_surah_progress.count_documents({
+        "user_id": user.user_id,
+        "reading_completed": True
+    })
+    
+    surahs_memorized = await db.quran_surah_progress.count_documents({
+        "user_id": user.user_id,
+        "memorization_status": "memorized"
+    })
+    
+    surahs_memorizing = await db.quran_surah_progress.count_documents({
+        "user_id": user.user_id,
+        "memorization_status": "memorizing"
+    })
+    
+    daily_logs = await db.quran_daily_log.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("date", -1).limit(30).to_list(30)
+    
+    total_pages = sum(log.get("pages_read", 0) for log in daily_logs)
+    total_time = sum(log.get("time_spent", 0) for log in daily_logs)
+    
+    dates_with_reading = sorted(set(l.get("date") for l in daily_logs if l.get("pages_read", 0) > 0), reverse=True)
+    reading_streak = 0
+    today = datetime.now(timezone.utc)
+    for i in range(len(dates_with_reading)):
+        expected_date = (today - timedelta(days=i)).strftime("%Y-%m-%d")
+        if i < len(dates_with_reading) and dates_with_reading[i] == expected_date:
+            reading_streak += 1
+        else:
+            break
+    
+    return {
+        "juz_completed": juz_completed,
+        "juz_total": 30,
+        "surahs_read": surahs_read,
+        "surahs_total": 114,
+        "surahs_memorized": surahs_memorized,
+        "surahs_memorizing": surahs_memorizing,
+        "total_pages_read": total_pages,
+        "total_time_spent": total_time,
+        "reading_streak": reading_streak,
+        "completion_percentage": round((juz_completed / 30) * 100, 1)
+    }
+
+@api_router.post("/quran/daily-log")
+async def create_daily_log(log: QuranDailyLogCreate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    existing = await db.quran_daily_log.find_one({
+        "user_id": user.user_id,
+        "date": today
+    })
+    
+    if existing:
+        await db.quran_daily_log.update_one(
+            {"user_id": user.user_id, "date": today},
+            {"$inc": {
+                "pages_read": log.pages_read,
+                "time_spent": log.time_spent
+            }}
+        )
+    else:
+        log_id = f"quran_log_{uuid.uuid4().hex[:12]}"
+        log_doc = {
+            "log_id": log_id,
+            "user_id": user.user_id,
+            "date": today,
+            "pages_read": log.pages_read,
+            "time_spent": log.time_spent,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.quran_daily_log.insert_one(log_doc)
+    
+    updated = await db.quran_daily_log.find_one({
+        "user_id": user.user_id,
+        "date": today
+    }, {"_id": 0})
+    
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    
+    return QuranDailyLog(**updated)
+
 app.include_router(api_router)
 
 app.add_middleware(
