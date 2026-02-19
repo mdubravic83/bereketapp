@@ -101,6 +101,57 @@ class DhikrCount(BaseModel):
 class DhikrIncrement(BaseModel):
     increment: int = 1
 
+class BereketActivity(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    activity_id: str
+    name_en: str
+    name_hr: str
+    description_en: str
+    description_hr: str
+    category: str
+    base_points: int
+    max_daily_points: Optional[int] = None
+
+class BereketLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    log_id: str
+    user_id: str
+    activity_id: str
+    date: str
+    points_earned: int
+    is_secret: bool = False
+    created_at: datetime
+
+class BereketLogCreate(BaseModel):
+    activity_id: str
+    points_earned: int
+    is_secret: bool = False
+
+class BereketReflection(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    reflection_id: str
+    user_id: str
+    date: str
+    question1: str
+    question2: str
+    question3: str
+    created_at: datetime
+
+class BereketReflectionCreate(BaseModel):
+    question1: str
+    question2: str
+    question3: str
+
+class BereketStats(BaseModel):
+    today_points: int
+    today_level: str
+    today_level_emoji: str
+    week_points: int
+    month_points: int
+    current_streak: int
+    total_activities: int
+    activities_by_category: dict
+
 async def get_current_user(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
     token = None
     if session_token:
