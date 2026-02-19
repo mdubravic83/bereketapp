@@ -54,12 +54,12 @@ export default function Quran({ user }) {
 
   return (
     <Layout user={user}>
-      <div className="max-w-6xl mx-auto px-6 py-8 md:py-12">
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-heading font-bold text-[#292524] mb-2">
+      <div className='max-w-6xl mx-auto px-6 py-8 md:py-12'>
+        <div className='mb-8'>
+          <h1 className='text-3xl md:text-4xl font-heading font-bold text-[#292524] mb-2'>
             {lang === 'hr' ? 'Praćenje Kurana' : 'Quran Tracker'}
           </h1>
-          <p className="text-[#57534E] font-body">
+          <p className='text-[#57534E] font-body'>
             {lang === 'hr'
               ? 'Prati svoje čitanje i učenje Kurana'
               : 'Track your Quran reading and memorization'}
@@ -67,82 +67,82 @@ export default function Quran({ user }) {
         </div>
 
         {stats && (
-          <div className=\"grid grid-cols-1 md:grid-cols-4 gap-6 mb-8\">
-            <div className=\"bg-gradient-to-br from-primary to-primary/80 text-white rounded-2xl p-6 shadow-lg\">
-              <div className=\"flex items-center gap-3 mb-3\">
-                <div className=\"w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\">
-                  <Book className=\"w-6 h-6\" />
+          <div className=\'grid grid-cols-1 md:grid-cols-4 gap-6 mb-8\'>
+            <div className=\'bg-gradient-to-br from-primary to-primary/80 text-white rounded-2xl p-6 shadow-lg\'>
+              <div className=\'flex items-center gap-3 mb-3\'>
+                <div className=\'w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\'>
+                  <Book className=\'w-6 h-6\'/>
                 </div>
-                <p className=\"text-sm opacity-90\">
+                <p className=\'text-sm opacity-90\'>
                   {lang === 'hr' ? 'Juzovi' : 'Juz'}
                 </p>
               </div>
-              <p className=\"text-4xl font-heading font-bold mb-1\" data-testid=\"juz-completed\">
+              <p className=\'text-4xl font-heading font-bold mb-1\'data-testid=\'juz-completed\'>
                 {stats.juz_completed}/30
               </p>
-              <p className=\"text-sm opacity-90\">
+              <p className=\'text-sm opacity-90\'>
                 {stats.completion_percentage}%
               </p>
             </div>
 
-            <div className=\"bg-gradient-to-br from-accent to-accent/80 text-white rounded-2xl p-6 shadow-lg\">
-              <div className=\"flex items-center gap-3 mb-3\">
-                <div className=\"w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\">
-                  <CheckCircle className=\"w-6 h-6\" />
+            <div className=\'bg-gradient-to-br from-accent to-accent/80 text-white rounded-2xl p-6 shadow-lg\'>
+              <div className=\'flex items-center gap-3 mb-3\'>
+                <div className=\'w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\'>
+                  <CheckCircle className=\'w-6 h-6\'/>
                 </div>
-                <p className=\"text-sm opacity-90\">
+                <p className=\'text-sm opacity-90\'>
                   {lang === 'hr' ? 'Sure pročitane' : 'Surahs Read'}
                 </p>
               </div>
-              <p className=\"text-4xl font-heading font-bold mb-1\" data-testid=\"surahs-read\">
+              <p className=\'text-4xl font-heading font-bold mb-1\'data-testid=\'surahs-read\'>
                 {stats.surahs_read}/114
               </p>
             </div>
 
-            <div className=\"bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-2xl p-6 shadow-lg\">
-              <div className=\"flex items-center gap-3 mb-3\">
-                <div className=\"w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\">
-                  <TrendingUp className=\"w-6 h-6\" />
+            <div className=\'bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-2xl p-6 shadow-lg\'>
+              <div className=\'flex items-center gap-3 mb-3\'>
+                <div className=\'w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\'>
+                  <TrendingUp className=\'w-6 h-6\'/>
                 </div>
-                <p className=\"text-sm opacity-90\">
+                <p className=\'text-sm opacity-90\'>
                   {lang === 'hr' ? 'Nauči (Hifz)' : 'Memorized'}
                 </p>
               </div>
-              <p className=\"text-4xl font-heading font-bold mb-1\" data-testid=\"surahs-memorized\">
+              <p className=\'text-4xl font-heading font-bold mb-1\'data-testid=\'surahs-memorized\'>
                 {stats.surahs_memorized}
               </p>
-              <p className=\"text-sm opacity-90\">
+              <p className=\'text-sm opacity-90\'>
                 {lang === 'hr'
                   ? `${stats.surahs_memorizing} u tijeku`
                   : `${stats.surahs_memorizing} in progress`}
               </p>
             </div>
 
-            <div className=\"bg-gradient-to-br from-orange-400 to-orange-500 text-white rounded-2xl p-6 shadow-lg\">
-              <div className=\"flex items-center gap-3 mb-3\">
-                <div className=\"w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\">
-                  <Flame className=\"w-6 h-6\" />
+            <div className=\'bg-gradient-to-br from-orange-400 to-orange-500 text-white rounded-2xl p-6 shadow-lg\'>
+              <div className=\'flex items-center gap-3 mb-3\'>
+                <div className=\'w-12 h-12 bg-white/20 rounded-full flex items-center justify-center\'>
+                  <Flame className=\'w-6 h-6\'/>
                 </div>
-                <p className=\"text-sm opacity-90\">
+                <p className=\'text-sm opacity-90\'>
                   {lang === 'hr' ? 'Niz čitanja' : 'Reading Streak'}
                 </p>
               </div>
-              <p className=\"text-4xl font-heading font-bold mb-1\" data-testid=\"reading-streak\">
+              <p className=\'text-4xl font-heading font-bold mb-1\'data-testid=\'reading-streak\'>
                 {stats.reading_streak}
               </p>
-              <p className=\"text-sm opacity-90\">
+              <p className=\'text-sm opacity-90\'>
                 {lang === 'hr' ? 'dana' : 'days'}
               </p>
             </div>
           </div>
         )}
 
-        <div className=\"bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card\">
-          <h2 className=\"text-2xl font-heading font-semibold text-[#292524] mb-6\">
+        <div className=\'bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card\'>
+          <h2 className=\'text-2xl font-heading font-semibold text-[#292524] mb-6\'>
             {lang === 'hr' ? 'Juz po Juz (30 Juzova)' : 'Juz by Juz (30 Parts)'}
           </h2>
 
-          <div className=\"grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4\">
+          <div className=\'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4\'>
             {juzProgress.map((juz) => (
               <button
                 key={juz.juz_number}
@@ -155,17 +155,17 @@ export default function Quran({ user }) {
                     : 'bg-white border-stone-200 hover:border-primary/50'
                 }`}
               >
-                <div className=\"flex flex-col items-center gap-2\">
+                <div className=\'flex flex-col items-center gap-2\'>
                   {juz.completed ? (
-                    <CheckCircle className=\"w-8 h-8 text-primary\" />
+                    <CheckCircle className=\'w-8 h-8 text-primary\'/>
                   ) : (
-                    <Circle className=\"w-8 h-8 text-stone-300\" />
+                    <Circle className=\'w-8 h-8 text-stone-300\'/>
                   )}
-                  <span className=\"font-heading font-semibold text-lg text-[#292524]\">
+                  <span className=\'font-heading font-semibold text-lg text-[#292524]\'>
                     {lang === 'hr' ? `Juz ${juz.juz_number}` : `Juz ${juz.juz_number}`}
                   </span>
                   {juz.completion_date && (
-                    <span className=\"text-xs text-[#57534E]\">
+                    <span className=\'text-xs text-[#57534E]\'>
                       {new Date(juz.completion_date).toLocaleDateString()}
                     </span>
                   )}
@@ -176,12 +176,12 @@ export default function Quran({ user }) {
         </div>
 
         {stats && stats.juz_completed === 30 && (
-          <div className="mt-8 bg-gradient-to-r from-primary/10 to-accent/10 border-2 border-primary rounded-2xl p-8 text-center">
-            <div className="text-6xl mb-4">🎉</div>
-            <h3 className="text-2xl font-heading font-bold text-[#292524] mb-2">
+          <div className='mt-8 bg-gradient-to-r from-primary/10 to-accent/10 border-2 border-primary rounded-2xl p-8 text-center'>
+            <div className='text-6xl mb-4'>🎉</div>
+            <h3 className='text-2xl font-heading font-bold text-[#292524] mb-2'>
               {lang === 'hr' ? 'Mubarak! Hatmul Kuran!' : 'Congratulations! Khatmul Quran!'}
             </h3>
-            <p className="text-[#57534E] font-body">
+            <p className='text-[#57534E] font-body'>
               {lang === 'hr'
                 ? 'Završio si čitanje cijelog Kurana! Neka Allah prihvati tvoj trud.'
                 : 'You have completed reading the entire Quran! May Allah accept your efforts.'}
