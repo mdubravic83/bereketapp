@@ -28,7 +28,7 @@ export default function Layout({ children, user }) {
 
   const navItems = [
     { path: '/dashboard', icon: Home, label: t('dashboard') },
-    { path: '/quran', icon: BookMarked, label: i18n.language === 'hr' ? 'Kur\'an' : 'Quran' },
+    { path: '/quran', icon: Book, label: i18n.language === 'hr' ? 'Kur\'an' : 'Quran' },
     { path: '/bereket', icon: Gem, label: i18n.language === 'hr' ? 'Bereket' : 'Barakah' },
     { path: '/prayers', icon: BookMarked, label: t('prayers') },
     { path: '/sadaqah', icon: HandCoins, label: t('sadaqah') },
