@@ -66,6 +66,22 @@ function AppRouter() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/bereket"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <Bereket user={user} />}
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/bereket/stats"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <BereketStats user={user} />}
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }
