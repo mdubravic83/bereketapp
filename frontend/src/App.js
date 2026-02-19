@@ -9,6 +9,8 @@ import Prayers from './pages/Prayers';
 import Sadaqah from './pages/Sadaqah';
 import GoodDeeds from './pages/GoodDeeds';
 import Dhikr from './pages/Dhikr';
+import Bereket from './pages/Bereket';
+import BereketStats from './pages/BereketStats';
 import AuthCallback from './components/AuthCallback';
 import ProtectedRoute from './components/ProtectedRoute';
 
