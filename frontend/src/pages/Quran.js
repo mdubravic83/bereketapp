@@ -176,14 +176,14 @@ export default function Quran({ user }) {
         </div>
 
         {stats && stats.juz_completed === 30 && (
-          <div className=\"mt-8 bg-gradient-to-r from-primary/10 to-accent/10 border-2 border-primary rounded-2xl p-8 text-center\">
-            <div className=\"text-6xl mb-4\">🎉</div>
-            <h3 className=\"text-2xl font-heading font-bold text-[#292524] mb-2\">
-              {lang === 'hr' ? 'Mubarak! Hatmul Kur\\'an!' : 'Congratulations! Khatmul Quran!'}
+          <div className="mt-8 bg-gradient-to-r from-primary/10 to-accent/10 border-2 border-primary rounded-2xl p-8 text-center">
+            <div className="text-6xl mb-4">🎉</div>
+            <h3 className="text-2xl font-heading font-bold text-[#292524] mb-2">
+              {lang === 'hr' ? 'Mubarak! Hatmul Kuran!' : 'Congratulations! Khatmul Quran!'}
             </h3>
-            <p className=\"text-[#57534E] font-body\">
+            <p className="text-[#57534E] font-body">
               {lang === 'hr'
-                ? 'Završio si čitanje cijelog Kur\\'ana! Neka Allah prihvati tvoj trud.'
+                ? 'Završio si čitanje cijelog Kurana! Neka Allah prihvati tvoj trud.'
                 : 'You have completed reading the entire Quran! May Allah accept your efforts.'}
             </p>
           </div>
