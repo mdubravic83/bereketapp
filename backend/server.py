@@ -152,6 +152,50 @@ class BereketStats(BaseModel):
     total_activities: int
     activities_by_category: dict
 
+class QuranJuzProgress(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    progress_id: str
+    user_id: str
+    juz_number: int
+    completed: bool
+    completion_date: Optional[str] = None
+    created_at: datetime
+
+class QuranJuzUpdate(BaseModel):
+    juz_number: int
+    completed: bool
+
+class QuranSurahProgress(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    progress_id: str
+    user_id: str
+    surah_number: int
+    surah_name: str
+    reading_completed: bool
+    memorization_status: str
+    notes: Optional[str] = None
+    last_reviewed: Optional[str] = None
+    created_at: datetime
+
+class QuranSurahUpdate(BaseModel):
+    surah_number: int
+    reading_completed: Optional[bool] = None
+    memorization_status: Optional[str] = None
+    notes: Optional[str] = None
+
+class QuranDailyLog(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    log_id: str
+    user_id: str
+    date: str
+    pages_read: int
+    time_spent: int
+    created_at: datetime
+
+class QuranDailyLogCreate(BaseModel):
+    pages_read: int
+    time_spent: int
+
 async def get_current_user(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
     token = None
     if session_token:
