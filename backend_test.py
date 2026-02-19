@@ -92,7 +92,7 @@ class BereketAPITester:
         }
         
         try:
-            response = requests.post(
+            response = self.session.post(
                 f"{self.api_url}/auth/login",
                 json=login_data,
                 timeout=10
@@ -122,8 +122,8 @@ class BereketAPITester:
             return False
             
         try:
-            headers = {'Authorization': f'Bearer {self.session_token}'}
-            response = requests.get(f"{self.api_url}/auth/me", headers=headers, timeout=10)
+            # Use session cookies instead of Authorization header
+            response = self.session.get(f"{self.api_url}/auth/me", timeout=10)
             
             if response.status_code == 200:
                 user_data = response.json()
