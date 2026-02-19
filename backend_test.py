@@ -146,11 +146,9 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
-        headers = {'Authorization': f'Bearer {self.session_token}'}
-        
         # Test getting today's prayers
         try:
-            response = requests.get(f"{self.api_url}/prayers/today", headers=headers, timeout=10)
+            response = self.session.get(f"{self.api_url}/prayers/today", timeout=10)
             
             if response.status_code == 200:
                 prayers = response.json()
@@ -163,10 +161,9 @@ class BereketAPITester:
                         "completed": True
                     }
                     
-                    update_response = requests.post(
+                    update_response = self.session.post(
                         f"{self.api_url}/prayers/update",
                         json=update_data,
-                        headers=headers,
                         timeout=10
                     )
                     
@@ -196,11 +193,9 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
-        headers = {'Authorization': f'Bearer {self.session_token}'}
-        
         # Test getting sadaqah list
         try:
-            response = requests.get(f"{self.api_url}/sadaqah", headers=headers, timeout=10)
+            response = self.session.get(f"{self.api_url}/sadaqah", timeout=10)
             
             if response.status_code == 200:
                 sadaqah_list = response.json()
@@ -213,10 +208,9 @@ class BereketAPITester:
                     "date": datetime.now().strftime("%Y-%m-%d")
                 }
                 
-                create_response = requests.post(
+                create_response = self.session.post(
                     f"{self.api_url}/sadaqah",
                     json=new_sadaqah,
-                    headers=headers,
                     timeout=10
                 )
                 
