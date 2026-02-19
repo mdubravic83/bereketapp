@@ -83,6 +83,14 @@ function AppRouter() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/quran"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <Quran user={user} />}
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }
