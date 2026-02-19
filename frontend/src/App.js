@@ -11,6 +11,7 @@ import GoodDeeds from './pages/GoodDeeds';
 import Dhikr from './pages/Dhikr';
 import Bereket from './pages/Bereket';
 import BereketStats from './pages/BereketStats';
+import Quran from './pages/Quran';
 import AuthCallback from './components/AuthCallback';
 import ProtectedRoute from './components/ProtectedRoute';
 
