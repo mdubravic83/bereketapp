@@ -238,11 +238,9 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
-        headers = {'Authorization': f'Bearer {self.session_token}'}
-        
         try:
             # Test getting good deeds
-            response = requests.get(f"{self.api_url}/good-deeds", headers=headers, timeout=10)
+            response = self.session.get(f"{self.api_url}/good-deeds", timeout=10)
             
             if response.status_code == 200:
                 deeds_list = response.json()
@@ -255,10 +253,9 @@ class BereketAPITester:
                     "date": datetime.now().strftime("%Y-%m-%d")
                 }
                 
-                create_response = requests.post(
+                create_response = self.session.post(
                     f"{self.api_url}/good-deeds",
                     json=new_deed,
-                    headers=headers,
                     timeout=10
                 )
                 
@@ -286,11 +283,9 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
-        headers = {'Authorization': f'Bearer {self.session_token}'}
-        
         try:
             # Test getting today's dhikr count
-            response = requests.get(f"{self.api_url}/dhikr/today", headers=headers, timeout=10)
+            response = self.session.get(f"{self.api_url}/dhikr/today", timeout=10)
             
             if response.status_code == 200:
                 dhikr_data = response.json()
@@ -298,10 +293,9 @@ class BereketAPITester:
                 self.log_result("Get Dhikr Count", True, f"Current dhikr count: {initial_count}")
                 
                 # Test incrementing dhikr by 1
-                increment_response = requests.post(
+                increment_response = self.session.post(
                     f"{self.api_url}/dhikr/increment",
                     json={"increment": 1},
-                    headers=headers,
                     timeout=10
                 )
                 
@@ -312,10 +306,9 @@ class BereketAPITester:
                         self.log_result("Increment Dhikr +1", True, f"Count increased to {new_count}")
                         
                         # Test incrementing by 33
-                        increment_33_response = requests.post(
+                        increment_33_response = self.session.post(
                             f"{self.api_url}/dhikr/increment",
                             json={"increment": 33},
-                            headers=headers,
                             timeout=10
                         )
                         
