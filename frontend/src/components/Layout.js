@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookMarked, Heart, HandCoins, Sparkles, User, LogOut, Globe, Gem } from 'lucide-react';
+import { Home, BookMarked, Heart, HandCoins, Sparkles, User, LogOut, Globe, Gem, Book } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
