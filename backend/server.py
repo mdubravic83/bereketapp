@@ -545,6 +545,226 @@ async def get_duas():
     ]
     return duas
 
+@api_router.get("/bereket/activities")
+async def get_bereket_activities():
+    activities = [
+        {"activity_id": "bismillah", "name_en": "Say Bismillah Consciously", "name_hr": "Svjesno izgovori Bismillah", "description_en": "Say Bismillah with meaning and understanding", "description_hr": "Reci Bismillah sa značenjem i razumijevanjem", "category": "basic", "base_points": 1, "max_daily_points": 3},
+        {"activity_id": "dhikr_frustration", "name_en": "Dhikr When Frustrated", "name_hr": "Zikr kod frustracije", "description_en": "Remember Allah when feeling frustrated", "description_hr": "Sjeti se Allaha kada si frustriran", "category": "basic", "base_points": 1, "max_daily_points": 3},
+        {"activity_id": "intention", "name_en": "Set Intention for Tasks", "name_hr": "Nijjet za obaveze", "description_en": "Set clear intention for your obligations", "description_hr": "Postavi jasan nijjet za svoje obveze", "category": "basic", "base_points": 1, "max_daily_points": 3},
+        {"activity_id": "no_waste", "name_en": "Don't Waste", "name_hr": "Ne rasipaj", "description_en": "Avoid wasting resources", "description_hr": "Izbjegni rasipanje resursa", "category": "basic", "base_points": 1, "max_daily_points": 3},
+        {"activity_id": "no_argue", "name_en": "Don't Argue", "name_hr": "Ne raspravljaj", "description_en": "Give up arguing even if you're right", "description_hr": "Odustani od rasprave čak i ako si u pravu", "category": "basic", "base_points": 1, "max_daily_points": 3},
+        {"activity_id": "sacred_moments", "name_en": "Be Aware of Sacred Moments", "name_hr": "Svijest o svetim vremenima", "description_en": "Be spiritually sensitive to special times", "description_hr": "Budi duhovno osjetljiv na posebna vremena", "category": "basic", "base_points": 1, "max_daily_points": 3},
+        {"activity_id": "sadaqah_known", "name_en": "Give Sadaqah to Someone You Know", "name_hr": "Sadaka nekome koga poznaješ", "description_en": "Help someone you know with their financial burden", "description_hr": "Pomogni nekome koga poznaješ s financijskim teretom", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "gratitude_note", "name_en": "Write a Thank You Note", "name_hr": "Napiši zahvalnicu", "description_en": "Write a detailed message of gratitude", "description_hr": "Napiši detaljnu poruku zahvale", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "duha_prayer", "name_en": "Pray Duha", "name_hr": "Duha-namaz", "description_en": "Perform the forenoon prayer", "description_hr": "Obavi prijepodnevni namaz", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "wake_early", "name_en": "Wake Up Early", "name_hr": "Ustani rano", "description_en": "Experience barakah from dawn to sunrise", "description_hr": "Doživi bereket od zore do izlaska sunca", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "time_parents", "name_en": "Quality Time with Parents", "name_hr": "Vrijeme s roditeljima", "description_en": "Spend meaningful time with parents", "description_hr": "Provedi kvalitetno vrijeme s roditeljima", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "salawat", "name_en": "Send Salawat (10-30 min)", "name_hr": "Salavati (10-30 min)", "description_en": "Recite blessings upon the Prophet", "description_hr": "Donosi salavate na Poslanika", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "plant_care", "name_en": "Care for Plant/Tree", "name_hr": "Briga o biljci", "description_en": "Nurture a living being", "description_hr": "Njeguj živu biljku", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "qailulah", "name_en": "Take Qailulah (Short Nap)", "name_hr": "Kratka kajlula", "description_en": "Follow the Prophet's sunnah of midday rest", "description_hr": "Slijedi poslanikov sunnet popodnevnog odmora", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "prayer_ontime", "name_en": "Arrive at Prayer Early", "name_hr": "Namaz na vrijeme", "description_en": "Be among the first for prayer", "description_hr": "Budi među prvima na namazu", "category": "medium", "base_points": 3, "max_daily_points": None},
+        {"activity_id": "istikhara", "name_en": "Seek Allah's Guidance (Istikhara)", "name_hr": "Istihara", "description_en": "Perform prayer of guidance for a decision", "description_hr": "Obavi namaz traženja Allahova savjeta", "category": "advanced", "base_points": 5, "max_daily_points": None},
+        {"activity_id": "double_quran", "name_en": "Double Your Quran Time", "name_hr": "Udvostručen Kur'an", "description_en": "Read double your usual Quran portion", "description_hr": "Pročitaj dvostruko više Kur'ana nego obično", "category": "advanced", "base_points": 5, "max_daily_points": None},
+        {"activity_id": "will_prep", "name_en": "Prepare Your Will", "name_hr": "Priprema oporuke", "description_en": "Prepare or review your will (wasiyyah)", "description_hr": "Pripremi ili pregledi svoju oporuku", "category": "advanced", "base_points": 5, "max_daily_points": None},
+        {"activity_id": "sacrifice", "name_en": "Make a Sacrifice for Allah", "name_hr": "Žrtvuj nešto radi Allaha", "description_en": "Give up something sincerely for His sake", "description_hr": "Odrekni se nečega iskreno radi Njega", "category": "advanced", "base_points": 5, "max_daily_points": None},
+        {"activity_id": "intense_dua", "name_en": "Intense Heartfelt Dua", "name_hr": "Intenzivna dova iz srca", "description_en": "Make deep, sincere supplication", "description_hr": "Uputi duboku, iskrenu molitvu", "category": "advanced", "base_points": 5, "max_daily_points": None},
+    ]
+    return activities
+
+@api_router.post("/bereket/log")
+async def log_bereket_activity(log: BereketLogCreate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    existing_logs = await db.bereket_logs.find(
+        {"user_id": user.user_id, "activity_id": log.activity_id, "date": today},
+        {"_id": 0}
+    ).to_list(100)
+    
+    activities_response = await get_bereket_activities()
+    activity = next((a for a in activities_response if a["activity_id"] == log.activity_id), None)
+    
+    if not activity:
+        raise HTTPException(status_code=404, detail="Activity not found")
+    
+    total_points_today = sum(l.get("points_earned", 0) for l in existing_logs)
+    
+    if activity.get("max_daily_points") and total_points_today >= activity["max_daily_points"]:
+        raise HTTPException(status_code=400, detail="Maximum daily points reached for this activity")
+    
+    points_to_add = min(log.points_earned, activity["base_points"])
+    if activity.get("max_daily_points"):
+        points_to_add = min(points_to_add, activity["max_daily_points"] - total_points_today)
+    
+    bonus_points = 2 if log.is_secret else 0
+    final_points = points_to_add + bonus_points
+    
+    log_id = f"bereket_log_{uuid.uuid4().hex[:12]}"
+    bereket_log_doc = {
+        "log_id": log_id,
+        "user_id": user.user_id,
+        "activity_id": log.activity_id,
+        "date": today,
+        "points_earned": final_points,
+        "is_secret": log.is_secret,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.bereket_logs.insert_one(bereket_log_doc)
+    
+    bereket_log_doc['created_at'] = datetime.fromisoformat(bereket_log_doc['created_at'])
+    return BereketLog(**bereket_log_doc)
+
+@api_router.get("/bereket/today")
+async def get_today_bereket(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    logs = await db.bereket_logs.find({"user_id": user.user_id, "date": today}, {"_id": 0}).to_list(1000)
+    
+    today_points = sum(log.get("points_earned", 0) for log in logs)
+    
+    if today_points >= 36:
+        level = "Day of Spiritual Breakthrough"
+        level_emoji = "✨"
+    elif today_points >= 21:
+        level = "Day of Barakah"
+        level_emoji = "🌳"
+    elif today_points >= 11:
+        level = "Day of Growth"
+        level_emoji = "🌿"
+    elif today_points >= 5:
+        level = "Day of Awareness"
+        level_emoji = "🌱"
+    else:
+        level = "Starting the Journey"
+        level_emoji = "🌾"
+    
+    activities_logged = {}
+    for log in logs:
+        act_id = log.get("activity_id")
+        if act_id not in activities_logged:
+            activities_logged[act_id] = 0
+        activities_logged[act_id] += log.get("points_earned", 0)
+    
+    return {
+        "today_points": today_points,
+        "today_level": level,
+        "today_level_emoji": level_emoji,
+        "activities_logged": activities_logged,
+        "logs": logs
+    }
+
+@api_router.get("/bereket/stats")
+async def get_bereket_stats(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc)
+    today_str = today.strftime("%Y-%m-%d")
+    week_start = (today - timedelta(days=today.weekday())).strftime("%Y-%m-%d")
+    month_start = today.strftime("%Y-%m-01")
+    
+    all_logs = await db.bereket_logs.find({"user_id": user.user_id}, {"_id": 0}).to_list(10000)
+    
+    today_logs = [l for l in all_logs if l.get("date") == today_str]
+    week_logs = [l for l in all_logs if l.get("date") >= week_start]
+    month_logs = [l for l in all_logs if l.get("date") >= month_start]
+    
+    today_points = sum(log.get("points_earned", 0) for log in today_logs)
+    week_points = sum(log.get("points_earned", 0) for log in week_logs)
+    month_points = sum(log.get("points_earned", 0) for log in month_logs)
+    
+    dates_with_activity = sorted(set(l.get("date") for l in all_logs), reverse=True)
+    current_streak = 0
+    for i in range(len(dates_with_activity)):
+        expected_date = (today - timedelta(days=i)).strftime("%Y-%m-%d")
+        if i < len(dates_with_activity) and dates_with_activity[i] == expected_date:
+            current_streak += 1
+        else:
+            break
+    
+    activities_by_category = {"basic": 0, "medium": 0, "advanced": 0}
+    activities_response = await get_bereket_activities()
+    for log in all_logs:
+        activity = next((a for a in activities_response if a["activity_id"] == log.get("activity_id")), None)
+        if activity:
+            cat = activity.get("category", "basic")
+            activities_by_category[cat] = activities_by_category.get(cat, 0) + 1
+    
+    if today_points >= 36:
+        level = "Day of Spiritual Breakthrough"
+        level_emoji = "✨"
+    elif today_points >= 21:
+        level = "Day of Barakah"
+        level_emoji = "🌳"
+    elif today_points >= 11:
+        level = "Day of Growth"
+        level_emoji = "🌿"
+    elif today_points >= 5:
+        level = "Day of Awareness"
+        level_emoji = "🌱"
+    else:
+        level = "Starting the Journey"
+        level_emoji = "🌾"
+    
+    return BereketStats(
+        today_points=today_points,
+        today_level=level,
+        today_level_emoji=level_emoji,
+        week_points=week_points,
+        month_points=month_points,
+        current_streak=current_streak,
+        total_activities=len(all_logs),
+        activities_by_category=activities_by_category
+    )
+
+@api_router.post("/bereket/reflection")
+async def create_bereket_reflection(reflection: BereketReflectionCreate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    existing = await db.bereket_reflections.find_one({"user_id": user.user_id, "date": today})
+    if existing:
+        await db.bereket_reflections.update_one(
+            {"user_id": user.user_id, "date": today},
+            {"$set": {
+                "question1": reflection.question1,
+                "question2": reflection.question2,
+                "question3": reflection.question3
+            }}
+        )
+        reflection_doc = await db.bereket_reflections.find_one({"user_id": user.user_id, "date": today}, {"_id": 0})
+    else:
+        reflection_id = f"reflection_{uuid.uuid4().hex[:12]}"
+        reflection_doc = {
+            "reflection_id": reflection_id,
+            "user_id": user.user_id,
+            "date": today,
+            "question1": reflection.question1,
+            "question2": reflection.question2,
+            "question3": reflection.question3,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.bereket_reflections.insert_one(reflection_doc)
+    
+    if isinstance(reflection_doc.get('created_at'), str):
+        reflection_doc['created_at'] = datetime.fromisoformat(reflection_doc['created_at'])
+    
+    return BereketReflection(**reflection_doc)
+
+@api_router.get("/bereket/reflection/today")
+async def get_today_reflection(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    reflection_doc = await db.bereket_reflections.find_one({"user_id": user.user_id, "date": today}, {"_id": 0})
+    
+    if not reflection_doc:
+        return None
+    
+    if isinstance(reflection_doc.get('created_at'), str):
+        reflection_doc['created_at'] = datetime.fromisoformat(reflection_doc['created_at'])
+    
+    return BereketReflection(**reflection_doc)
+
 app.include_router(api_router)
 
 app.add_middleware(
