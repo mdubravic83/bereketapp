@@ -1,0 +1,170 @@
+{
+  "identity": {
+    "name": "Bereket",
+    "mission": "Increase Barakah (blessings) in daily life through organized spiritual practice.",
+    "tone": "Warm, Spiritual, Peaceful, Grounded, Sincere",
+    "aesthetics": "Minimalist, Earthy, Typographic, Organic",
+    "target_audience": "Practicing Muslims seeking spiritual mindfulness."
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Cormorant Garamond, serif",
+      "weights": ["Medium", "SemiBold", "Bold"],
+      "usage": "Use for all major section titles, hero text, and Quranic verses.",
+      "letter_spacing": "tracking-tight"
+    },
+    "body": {
+      "font_family": "Manrope, sans-serif",
+      "weights": ["Regular", "Medium"],
+      "usage": "Use for UI text, labels, buttons, and long-form reading.",
+      "letter_spacing": "tracking-normal"
+    },
+    "arabic": {
+      "font_family": "Noto Naskh Arabic, serif",
+      "usage": "Exclusively for Quranic verses and Duas."
+    }
+  },
+  "colors": {
+    "palette": {
+      "background": {
+        "default": "#F5F5F4",
+        "paper": "#FAFAF9",
+        "subtle": "#E7E5E4"
+      },
+      "foreground": {
+        "default": "#292524",
+        "muted": "#57534E",
+        "inverse": "#FAFAF9"
+      },
+      "primary": {
+        "DEFAULT": "#556B2F",
+        "foreground": "#FFFFFF",
+        "hover": "#445725"
+      },
+      "secondary": {
+        "DEFAULT": "#E6E2DE",
+        "foreground": "#292524"
+      },
+      "accent": {
+        "DEFAULT": "#BC6C25",
+        "foreground": "#FFFFFF"
+      },
+      "destructive": {
+        "DEFAULT": "#9F1239",
+        "foreground": "#FFFFFF"
+      },
+      "border": "#E7E5E4",
+      "ring": "#556B2F"
+    },
+    "usage_rules": [
+      "Use 'primary' (Olive) for main actions (Pray, Donate).",
+      "Use 'accent' (Terracotta) sparingly for notifications or streaks.",
+      "Backgrounds should never be pure white (#FFFFFF), use #F5F5F4 or #FAFAF9.",
+      "Text should never be pure black (#000000), use #292524."
+    ]
+  },
+  "visual_enhancers": {
+    "border_radius": {
+      "default": "rounded-2xl",
+      "cards": "rounded-xl",
+      "buttons": "rounded-full"
+    },
+    "shadows": {
+      "card": "shadow-[0_2px_8px_rgba(0,0,0,0.04)]",
+      "float": "shadow-[0_8px_30px_rgba(0,0,0,0.08)]"
+    },
+    "textures": [
+      "Use subtle grain/noise overlays on hero sections to add 'paper' feel.",
+      "Use soft gradients (Stone to Warm White) for backgrounds."
+    ]
+  },
+  "layout": {
+    "spacing": {
+      "container_padding": "p-6 md:p-12",
+      "section_gap": "gap-8 md:gap-16",
+      "item_gap": "gap-4"
+    },
+    "grid_system": {
+      "dashboard": "grid grid-cols-1 md:grid-cols-12 gap-6",
+      "card_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+    },
+    "mobile_pwa": {
+      "navigation": "Fixed bottom navigation bar with icons.",
+      "safe_area": "Ensure padding-bottom for safe area on mobile.",
+      "touch_targets": "Min 44px for all interactive elements."
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm rounded-full px-8 py-3 font-medium transition-all active:scale-95",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-full px-6 py-2 font-medium transition-all active:scale-95",
+      "outline": "border border-primary/20 text-primary hover:bg-primary/5 rounded-full px-6 py-2 transition-all"
+    },
+    "cards": {
+      "base": "bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-xl p-6 shadow-card hover:shadow-md transition-all duration-300",
+      "prayer_card": "bg-white border-l-4 border-primary rounded-xl p-4 flex justify-between items-center shadow-sm"
+    },
+    "inputs": {
+      "base": "bg-white border-stone-200 focus:border-primary focus:ring-primary/20 rounded-lg px-4 py-3 outline-none transition-all"
+    }
+  },
+  "media": {
+    "image_urls": {
+      "hero_mosque": {
+        "url": "https://images.unsplash.com/photo-1758915388675-8eec5a7eab7f",
+        "alt": "Peaceful mosque archway",
+        "usage": "Landing page hero background, opacity 50%"
+      },
+      "prayer_silhouette": {
+        "url": "https://images.pexels.com/photos/12947246/pexels-photo-12947246.jpeg",
+        "alt": "Silhouette of person praying at sunset",
+        "usage": "Prayer tracker section header"
+      },
+      "quran_open": {
+        "url": "https://images.pexels.com/photos/9325736/pexels-photo-9325736.jpeg",
+        "alt": "Open Quran on wooden stand",
+        "usage": "Daily Verse section background"
+      },
+      "tasbih_beads": {
+        "url": "https://images.pexels.com/photos/36160369/pexels-photo-36160369.jpeg",
+        "alt": "Prayer beads (Tasbih)",
+        "usage": "Dhikr counter background or card image"
+      },
+      "nature_dunes": {
+        "url": "https://images.unsplash.com/photo-1763173998548-eada87ada4e6",
+        "alt": "Minimalist desert dunes",
+        "usage": "General app background pattern or footer"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px, rounded caps. Use color-primary for active icons."
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-300 ease-out",
+    "hover_effects": "hover:-translate-y-1 hover:shadow-lg",
+    "page_load": "animate-in fade-in slide-in-from-bottom-4 duration-500"
+  },
+  "accessibility": {
+    "contrast": "Ensure text contrast ratio of 4.5:1. Use darker shades of primary colors for text.",
+    "focus_states": "Visible focus ring with color-ring offset-2.",
+    "labels": "All icons must have aria-labels."
+  },
+  "instructions_to_main_agent": [
+    "1. Setup Tailwind config with the custom color palette defined above.",
+    "2. Install fonts: 'Cormorant Garamond' and 'Manrope' via Google Fonts.",
+    "3. Create a 'Layout' component that handles the PWA structure (Bottom Nav on Mobile, Top Nav on Desktop).",
+    "4. Build the 'PrayerTracker' component using the specific 'prayer_card' style.",
+    "5. Ensure the 'Dashboard' uses the 'Bento Grid' layout defined in standard practices.",
+    "6. Use the provided image URLs for their respective sections. Do not use placeholders.",
+    "7. Implement 'Dark Mode' carefully - ensure it's not 'pitch black' but a deep 'Charcoal' (#1C1917) to maintain warmth.",
+    "8. Add 'data-testid' to all interactive elements."
+  ],
+  "universal_guidelines": [
+    "Do not use gradients for text.",
+    "Avoid harsh black shadows; use colored shadows (e.g., shadow-primary/10).",
+    "Keep interfaces clutter-free; use whitespace as a primary design element.",
+    "Use 'sonner' for all toast notifications."
+  ]
+}
