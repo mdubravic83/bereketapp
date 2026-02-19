@@ -340,7 +340,7 @@ class BereketAPITester:
     def test_daily_content(self):
         """Test daily content (verses and hadiths)"""
         try:
-            response = requests.get(f"{self.api_url}/daily-content", timeout=10)
+            response = self.session.get(f"{self.api_url}/daily-content", timeout=10)
             
             if response.status_code == 200:
                 content = response.json()
@@ -366,7 +366,7 @@ class BereketAPITester:
     def test_duas_endpoint(self):
         """Test duas endpoint"""
         try:
-            response = requests.get(f"{self.api_url}/duas", timeout=10)
+            response = self.session.get(f"{self.api_url}/duas", timeout=10)
             
             if response.status_code == 200:
                 duas = response.json()
@@ -396,12 +396,11 @@ class BereketAPITester:
             return False
             
         try:
-            headers = {'Authorization': f'Bearer {self.session_token}'}
-            response = requests.post(f"{self.api_url}/auth/logout", headers=headers, timeout=10)
+            response = self.session.post(f"{self.api_url}/auth/logout", timeout=10)
             
             if response.status_code == 200:
-                # Try to use the token again - should fail
-                test_response = requests.get(f"{self.api_url}/auth/me", headers=headers, timeout=10)
+                # Try to use the session again - should fail
+                test_response = self.session.get(f"{self.api_url}/auth/me", timeout=10)
                 if test_response.status_code == 401:
                     self.log_result("Logout", True, "Session invalidated successfully")
                     return True
