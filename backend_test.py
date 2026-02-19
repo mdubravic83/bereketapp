@@ -36,7 +36,7 @@ class BereketAPITester:
     def test_health_check(self):
         """Test basic API availability"""
         try:
-            response = requests.get(self.base_url, timeout=10)
+            response = self.session.get(self.base_url, timeout=10)
             success = response.status_code in [200, 404]  # 404 is ok for root, we just want server response
             if success:
                 self.log_result("API Health Check", True, f"Server responding (status: {response.status_code})")
@@ -57,7 +57,7 @@ class BereketAPITester:
         }
         
         try:
-            response = requests.post(
+            response = self.session.post(
                 f"{self.api_url}/auth/register",
                 json=test_user,
                 timeout=10
