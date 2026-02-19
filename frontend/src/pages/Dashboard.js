@@ -32,7 +32,7 @@ export default function Dashboard({ user }) {
   }, []);
 
   const completedPrayers = prayers
-    ? Object.values(prayers).filter((v) => v === true).length - 2
+    ? ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].filter(p => prayers[p] === true).length
     : 0;
 
   return (
