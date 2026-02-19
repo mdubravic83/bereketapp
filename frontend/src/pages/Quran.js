@@ -54,14 +54,14 @@ export default function Quran({ user }) {
 
   return (
     <Layout user={user}>
-      <div className=\"max-w-6xl mx-auto px-6 py-8 md:py-12\">
-        <div className=\"mb-8\">
-          <h1 className=\"text-3xl md:text-4xl font-heading font-bold text-[#292524] mb-2\">
-            {lang === 'hr' ? 'Praćenje Kur\\'ana' : 'Quran Tracker'}
+      <div className="max-w-6xl mx-auto px-6 py-8 md:py-12">
+        <div className="mb-8">
+          <h1 className="text-3xl md:text-4xl font-heading font-bold text-[#292524] mb-2">
+            {lang === 'hr' ? 'Praćenje Kurana' : 'Quran Tracker'}
           </h1>
-          <p className=\"text-[#57534E] font-body\">
+          <p className="text-[#57534E] font-body">
             {lang === 'hr'
-              ? 'Prati svoje čitanje i učenje Kur\\'ana'
+              ? 'Prati svoje čitanje i učenje Kurana'
               : 'Track your Quran reading and memorization'}
           </p>
         </div>
