@@ -873,53 +873,127 @@ export default function QuranReader({ user }) {
         ) : (
           /* Multiple Ayahs / Surah View */
           <div className="space-y-6">
-            {multipleAyahs?.ayahs.map((ayah) => (
+            {multipleAyahs?.ayahs.map((ayah) => {
+              const isCurrentlyPlaying = currentPlayingAyah?.surah === selectedSura && currentPlayingAyah?.ayah === ayah.aya;
+              const isRead = surahProgress.read_ayahs?.includes(ayah.aya);
+              const isMemorized = surahProgress.memorized_ayahs?.includes(ayah.aya);
+              const isListened = isAyahListened(selectedSura, ayah.aya);
+              
+              return (
               <div 
                 key={ayah.aya}
+                ref={el => ayahRefs.current[ayah.aya] = el}
                 id={`ayah-${ayah.aya}`} 
-                className={`bg-white/80 backdrop-blur-sm border ${ayah.aya === selectedAya ? 'border-primary ring-1 ring-primary' : 'border-stone-200/60'} rounded-2xl p-6 shadow-card transition-all duration-300 cursor-pointer`}
-                onClick={() => setSelectedAya(ayah.aya)}
+                className={`bg-white/80 backdrop-blur-sm border rounded-2xl p-6 shadow-card transition-all duration-500 ${
+                  isCurrentlyPlaying 
+                    ? 'border-primary ring-2 ring-primary/50 bg-primary/5 scale-[1.02]' 
+                    : ayah.aya === selectedAya 
+                      ? 'border-primary/50 ring-1 ring-primary/30' 
+                      : 'border-stone-200/60'
+                }`}
               >
+                {/* Header with ayah number and status icons */}
                 <div className="flex justify-between items-start mb-4">
-                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-stone-100 text-sm font-bold text-[#57534E]">
-                    {ayah.aya}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className={`inline-flex items-center justify-center w-10 h-10 rounded-full text-sm font-bold transition-colors ${
+                      isCurrentlyPlaying 
+                        ? 'bg-primary text-white animate-pulse' 
+                        : 'bg-stone-100 text-[#57534E]'
+                    }`}>
+                      {ayah.aya}
+                    </span>
+                    {isCurrentlyPlaying && (
+                      <span className="flex items-center gap-1 text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
+                        <Volume2 className="w-3 h-3 animate-pulse" />
+                        {lang === 'hr' ? 'Sada svira' : 'Now playing'}
+                      </span>
+                    )}
+                  </div>
                   <div className="flex gap-2">
-                     {isAyahListened(selectedSura, ayah.aya) && <Headphones className="w-4 h-4 text-blue-400" />}
-                     {surahProgress.read_ayahs?.includes(ayah.aya) && <Check className="w-4 h-4 text-primary" />}
-                     {surahProgress.memorized_ayahs?.includes(ayah.aya) && <BookMarked className="w-4 h-4 text-accent" />}
+                     {isListened && <Headphones className="w-4 h-4 text-blue-400" title={lang === 'hr' ? 'Preslušano' : 'Listened'} />}
+                     {isRead && <Check className="w-4 h-4 text-primary" title={lang === 'hr' ? 'Pročitano' : 'Read'} />}
+                     {isMemorized && <BookMarked className="w-4 h-4 text-accent" title={lang === 'hr' ? 'Naučeno' : 'Memorized'} />}
                   </div>
                 </div>
 
+                {/* Arabic text */}
                 {preferences.show_arabic && (
-                  <p className={`text-2xl md:text-3xl ${fontClass} leading-[2.2] text-right mb-4`} dir="rtl">
+                  <p className={`text-2xl md:text-3xl ${fontClass} leading-[2.2] text-right mb-4 ${
+                    isCurrentlyPlaying ? 'text-primary' : ''
+                  }`} dir="rtl">
                     {ayah.arabic_text}
                   </p>
                 )}
 
+                {/* Translation */}
                 {preferences.show_translation && (
-                  <p className="text-lg text-[#292524] leading-relaxed border-t border-stone-100 pt-4 mt-4">
+                  <p className={`text-lg leading-relaxed border-t border-stone-100 pt-4 mt-4 ${
+                    isCurrentlyPlaying ? 'text-[#292524] font-medium' : 'text-[#292524]'
+                  }`}>
                     {ayah.translation}
                   </p>
                 )}
                 
-                {/* Individual Audio Play for List Item */}
-                 {preferences.preferred_reciter !== 'aziz_alili' && (
-                     <div className="mt-4 flex justify-end">
-                        <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedAya(ayah.aya);
-                                toggleAudio(selectedSura, ayah.aya); // Pass specific ayah
-                            }}
-                            className={`p-2 transition-colors ${selectedAya === ayah.aya && isPlaying ? 'text-primary' : 'text-stone-400 hover:text-primary'}`}
-                        >
-                            {selectedAya === ayah.aya && isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
-                        </button>
-                     </div>
-                 )}
+                {/* Action buttons row */}
+                <div className="mt-4 pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+                  {/* Progress marking buttons */}
+                  <div className="flex gap-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        markAsRead(ayah.aya, ayah.aya, false);
+                      }}
+                      disabled={markingProgress}
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                        isRead 
+                          ? 'bg-primary/20 text-primary' 
+                          : 'bg-stone-100 text-stone-500 hover:bg-primary/10 hover:text-primary'
+                      }`}
+                    >
+                      <Check className="w-4 h-4" />
+                      {lang === 'hr' ? 'Pročitano' : 'Read'}
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        markAsRead(ayah.aya, ayah.aya, true);
+                      }}
+                      disabled={markingProgress}
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                        isMemorized 
+                          ? 'bg-accent/20 text-accent' 
+                          : 'bg-stone-100 text-stone-500 hover:bg-accent/10 hover:text-accent'
+                      }`}
+                    >
+                      <BookMarked className="w-4 h-4" />
+                      {lang === 'hr' ? 'Hifz' : 'Memorized'}
+                    </button>
+                  </div>
+
+                  {/* Audio play button */}
+                  {preferences.preferred_reciter !== 'aziz_alili' && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedAya(ayah.aya);
+                        toggleAudio(selectedSura, ayah.aya);
+                      }}
+                      className={`p-2 rounded-lg transition-all ${
+                        isCurrentlyPlaying
+                          ? 'bg-primary text-white shadow-lg'
+                          : 'bg-stone-100 text-stone-500 hover:bg-primary/10 hover:text-primary'
+                      }`}
+                    >
+                      {isCurrentlyPlaying && isPlaying ? (
+                        <Pause className="w-5 h-5" />
+                      ) : (
+                        <Play className="w-5 h-5" />
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
-            ))}
+            )})}
             
             {/* Pagination for Custom Mode */}
             {preferences.reading_mode === 'custom' && (
