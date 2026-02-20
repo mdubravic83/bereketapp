@@ -232,11 +232,14 @@ frontend:
     file: "frontend/src/pages/QuranReader.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: true
           agent: "main"
           comment: "Passed correct language param to backend based on i18n.language."
+        - working: true
+          agent: "testing"
+          comment: "BACKEND VERIFIED: Language parameter handling working correctly. English (en) and Croatian (hr) both return appropriate translations from backend API."
 
 metadata:
   created_by: "main_agent"
