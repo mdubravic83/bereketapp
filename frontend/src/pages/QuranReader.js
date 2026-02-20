@@ -764,13 +764,18 @@ export default function QuranReader({ user }) {
                     setAudioUrl(null);
                     setIsPlaying(false);
                 }}
-                className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg min-w-0"
+                className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg min-w-0 text-[#292524] text-base appearance-none"
+                style={{ WebkitAppearance: 'menulist', color: '#292524' }}
                 >
-                {surahs.map(surah => (
-                    <option key={surah.number} value={surah.number}>
-                    {surah.number}. {surah.name}
-                    </option>
-                ))}
+                {surahs.length === 0 ? (
+                    <option value="">{lang === 'hr' ? 'Učitavanje...' : 'Loading...'}</option>
+                ) : (
+                    surahs.map(surah => (
+                        <option key={surah.number} value={surah.number} style={{ color: '#292524' }}>
+                            {surah.number}. {surah.name}
+                        </option>
+                    ))
+                )}
                 </select>
                 <button 
                     onClick={handleNext}
