@@ -1266,7 +1266,10 @@ class BereketAppAPITester:
             print("❌ Cannot continue - API server not accessible")
             return False
         
-        # Authentication with existing test user
+        # Authentication with existing test user (try registration first, then login)
+        if not self.test_register_test_user():
+            print("❌ Test user registration failed, trying login...")
+        
         if not self.test_login_existing_user():
             print("❌ Cannot continue - Login with test user failed")
             return False
