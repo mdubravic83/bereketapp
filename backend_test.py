@@ -148,9 +148,11 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
+        headers = {"Authorization": f"Bearer {self.session_token}"}
+        
         # Test getting today's prayers
         try:
-            response = self.session.get(f"{self.api_url}/prayers/today", timeout=10)
+            response = self.session.get(f"{self.api_url}/prayers/today", headers=headers, timeout=10)
             
             if response.status_code == 200:
                 prayers = response.json()
@@ -166,6 +168,7 @@ class BereketAPITester:
                     update_response = self.session.post(
                         f"{self.api_url}/prayers/update",
                         json=update_data,
+                        headers=headers,
                         timeout=10
                     )
                     
