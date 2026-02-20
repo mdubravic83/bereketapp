@@ -643,10 +643,11 @@ export default function QuranReader({ user }) {
                    <select
                      value={repeatMode}
                      onChange={(e) => setRepeatMode(Number(e.target.value))}
-                     className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
+                     className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
+                     style={{ WebkitAppearance: 'menulist', color: '#292524' }}
                    >
                      {REPEAT_OPTIONS.map(opt => (
-                       <option key={opt.value} value={opt.value}>
+                       <option key={opt.value} value={opt.value} style={{ color: '#292524' }}>
                          {lang === 'hr' ? opt.label_hr : opt.label_en}
                        </option>
                      ))}
@@ -662,10 +663,11 @@ export default function QuranReader({ user }) {
                     <select
                       value={preferences.ayahs_per_view}
                       onChange={(e) => savePreferences({ ayahs_per_view: parseInt(e.target.value) })}
-                      className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
+                      className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
+                      style={{ WebkitAppearance: 'menulist', color: '#292524' }}
                     >
                       {[3, 5, 10, 15, 20].map(n => (
-                        <option key={n} value={n}>{n} {lang === 'hr' ? 'ajeta' : 'ayahs'}</option>
+                        <option key={n} value={n} style={{ color: '#292524' }}>{n} {lang === 'hr' ? 'ajeta' : 'ayahs'}</option>
                       ))}
                     </select>
                   </div>
