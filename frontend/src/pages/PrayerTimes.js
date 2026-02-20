@@ -420,26 +420,6 @@ export default function PrayerTimes({ user }) {
               <Settings className="w-5 h-5 text-primary" />
               {lang === 'hr' ? 'Korekcije vremena' : 'Time Adjustments'}
             </h2>
-                  placeholder={lang === 'hr' ? 'Grad' : 'City'}
-                />
-                <input
-                  type="text"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  className="flex-1 px-4 py-2 bg-white border border-stone-200 rounded-lg"
-                  placeholder={lang === 'hr' ? 'Država' : 'Country'}
-                />
-                <button
-                  onClick={() => {
-                    updateSettings({ default_city: city, default_country: country });
-                    fetchPrayerTimes();
-                  }}
-                  className="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-all"
-                >
-                  {lang === 'hr' ? 'Spremi' : 'Save'}
-                </button>
-              </div>
-            </div>
 
             {/* Time Adjustments */}
             <div>
@@ -479,15 +459,7 @@ export default function PrayerTimes({ user }) {
           </div>
         )}
 
-        {/* Location Selection */}
-        <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6">
-          <h2 className="text-lg font-heading font-semibold text-[#292524] mb-4 flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-primary" />
-            {lang === 'hr' ? 'Odaberi lokaciju' : 'Select Location'}
-          </h2>
-
-          <div className="flex flex-wrap gap-2 mb-4">
-            {POPULAR_CITIES.map((loc) => (
+        {/* Prayer Times Display */}
               <button
                 key={`${loc.city}-${loc.country}`}
                 onClick={() => handleCitySelect(loc.city, loc.country)}
