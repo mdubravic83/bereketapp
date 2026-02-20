@@ -204,4 +204,4 @@ Mobile-first (PWA) and web application to help practicing Muslims increase their
 - Password: TestPass123!
 
 ## Preview URL
-https://barakah-app.preview.emergentagent.com
+https://bereket-tracker.preview.emergentagent.com

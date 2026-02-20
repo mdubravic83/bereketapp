@@ -12,7 +12,7 @@
 
 ### Preview URL
 ```
-https://barakah-app.preview.emergentagent.com
+https://bereket-tracker.preview.emergentagent.com
 ```
 
 ---
@@ -467,6 +467,6 @@ curl -s "$API_URL/api/bereket/stats" \
 
 ## 12. KONTAKT I RESURSI
 
-- **Preview URL:** https://barakah-app.preview.emergentagent.com
+- **Preview URL:** https://bereket-tracker.preview.emergentagent.com
 - **Test izvještaji:** `/app/test_reports/`
 - **PRD dokument:** `/app/memory/PRD.md`
