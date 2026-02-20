@@ -1314,6 +1314,296 @@ async def get_prayer_times_by_coordinates(
         logger.error(f"Error fetching prayer times: {e}")
         raise HTTPException(status_code=500, detail="Failed to fetch prayer times")
 
+# Prayer Settings Endpoints
+@api_router.get("/prayer-settings")
+async def get_prayer_settings(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    settings = await db.prayer_settings.find_one({"user_id": user.user_id}, {"_id": 0})
+    
+    if not settings:
+        settings = {
+            "user_id": user.user_id,
+            "fajr_adjustment": 0,
+            "dhuhr_adjustment": 0,
+            "asr_adjustment": 0,
+            "maghrib_adjustment": 0,
+            "isha_adjustment": 0,
+            "default_city": "Sarajevo",
+            "default_country": "Bosnia and Herzegovina",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.prayer_settings.insert_one(settings)
+    
+    return settings
+
+@api_router.post("/prayer-settings")
+async def update_prayer_settings(update: PrayerSettingsUpdate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    existing = await db.prayer_settings.find_one({"user_id": user.user_id})
+    
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    
+    if existing:
+        await db.prayer_settings.update_one(
+            {"user_id": user.user_id},
+            {"$set": update_data}
+        )
+    else:
+        settings = {
+            "user_id": user.user_id,
+            "fajr_adjustment": update.fajr_adjustment or 0,
+            "dhuhr_adjustment": update.dhuhr_adjustment or 0,
+            "asr_adjustment": update.asr_adjustment or 0,
+            "maghrib_adjustment": update.maghrib_adjustment or 0,
+            "isha_adjustment": update.isha_adjustment or 0,
+            "default_city": update.default_city or "Sarajevo",
+            "default_country": update.default_country or "Bosnia and Herzegovina",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.prayer_settings.insert_one(settings)
+    
+    return await db.prayer_settings.find_one({"user_id": user.user_id}, {"_id": 0})
+
+# Quran Reciters
+@api_router.get("/quran/reciters")
+async def get_quran_reciters():
+    return QURAN_RECITERS
+
+# Quran Audio
+@api_router.get("/quran/audio/{reciter_id}/{surah_number}/{ayah_number}")
+async def get_quran_audio(reciter_id: str, surah_number: int, ayah_number: int):
+    try:
+        async with httpx.AsyncClient() as http_client:
+            url = f"https://api.alquran.cloud/v1/ayah/{surah_number}:{ayah_number}/{reciter_id}"
+            response = await http_client.get(url, timeout=10.0)
+            response.raise_for_status()
+            
+            data = response.json()
+            if data.get("code") != 200:
+                raise HTTPException(status_code=404, detail="Audio not found")
+            
+            return {
+                "audio_url": data.get("data", {}).get("audio"),
+                "surah": surah_number,
+                "ayah": ayah_number,
+                "reciter": reciter_id
+            }
+    except Exception as e:
+        logger.error(f"Error fetching audio: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch audio")
+
+@api_router.get("/quran/audio-surah/{reciter_id}/{surah_number}")
+async def get_surah_audio(reciter_id: str, surah_number: int):
+    try:
+        async with httpx.AsyncClient() as http_client:
+            url = f"https://api.alquran.cloud/v1/surah/{surah_number}/{reciter_id}"
+            response = await http_client.get(url, timeout=15.0)
+            response.raise_for_status()
+            
+            data = response.json()
+            if data.get("code") != 200:
+                raise HTTPException(status_code=404, detail="Audio not found")
+            
+            ayahs = data.get("data", {}).get("ayahs", [])
+            return {
+                "surah": surah_number,
+                "reciter": reciter_id,
+                "ayahs": [{"number": a["numberInSurah"], "audio": a["audio"]} for a in ayahs]
+            }
+    except Exception as e:
+        logger.error(f"Error fetching surah audio: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch surah audio")
+
+# Quran User Preferences
+@api_router.get("/quran/preferences")
+async def get_quran_preferences(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    prefs = await db.quran_preferences.find_one({"user_id": user.user_id}, {"_id": 0})
+    
+    if not prefs:
+        prefs = {
+            "user_id": user.user_id,
+            "preferred_reciter": "ar.alafasy",
+            "show_translation": True,
+            "show_arabic": True,
+            "reading_mode": "ayah",
+            "ayahs_per_view": 1,
+            "last_surah": 1,
+            "last_ayah": 1,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.quran_preferences.insert_one(prefs)
+    
+    return prefs
+
+@api_router.post("/quran/preferences")
+async def update_quran_preferences(update: QuranPreferencesUpdate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    update_data = {k: v for k, v in update.model_dump().items() if v is not None}
+    
+    existing = await db.quran_preferences.find_one({"user_id": user.user_id})
+    
+    if existing:
+        await db.quran_preferences.update_one(
+            {"user_id": user.user_id},
+            {"$set": update_data}
+        )
+    else:
+        prefs = {
+            "user_id": user.user_id,
+            "preferred_reciter": update.preferred_reciter or "ar.alafasy",
+            "show_translation": update.show_translation if update.show_translation is not None else True,
+            "show_arabic": update.show_arabic if update.show_arabic is not None else True,
+            "reading_mode": update.reading_mode or "ayah",
+            "ayahs_per_view": update.ayahs_per_view or 1,
+            "last_surah": update.last_surah or 1,
+            "last_ayah": update.last_ayah or 1,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.quran_preferences.insert_one(prefs)
+    
+    return await db.quran_preferences.find_one({"user_id": user.user_id}, {"_id": 0})
+
+# Quran Reading Progress
+@api_router.post("/quran/reading-progress")
+async def log_reading_progress(log: QuranReadingLog, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    progress_id = f"reading_{uuid.uuid4().hex[:12]}"
+    progress_doc = {
+        "progress_id": progress_id,
+        "user_id": user.user_id,
+        "surah_number": log.surah_number,
+        "ayah_start": log.ayah_start,
+        "ayah_end": log.ayah_end,
+        "page_number": log.page_number,
+        "is_read": True,
+        "is_memorized": log.is_memorized,
+        "date": today,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.quran_reading_progress.insert_one(progress_doc)
+    
+    # Award bereket points for reading
+    ayahs_read = log.ayah_end - log.ayah_start + 1
+    base_points = min(ayahs_read, 5)  # 1 point per ayah, max 5
+    if log.is_memorized:
+        base_points += 3  # Bonus for memorization
+    
+    bereket_log_id = f"bereket_log_{uuid.uuid4().hex[:12]}"
+    bereket_log = {
+        "log_id": bereket_log_id,
+        "user_id": user.user_id,
+        "activity_id": "quran_reading",
+        "date": today,
+        "points_earned": base_points,
+        "is_secret": False,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.bereket_logs.insert_one(bereket_log)
+    
+    return {"progress": progress_doc, "bereket_points_earned": base_points}
+
+@api_router.get("/quran/reading-progress")
+async def get_reading_progress(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    # Get all reading progress
+    progress = await db.quran_reading_progress.find(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(1000)
+    
+    # Calculate stats
+    total_ayahs_read = sum(p["ayah_end"] - p["ayah_start"] + 1 for p in progress if p.get("is_read"))
+    total_memorized = sum(p["ayah_end"] - p["ayah_start"] + 1 for p in progress if p.get("is_memorized"))
+    
+    # Get unique surahs read
+    surahs_read = set(p["surah_number"] for p in progress)
+    
+    # Calculate juz completion (approximate)
+    juz_completed = total_ayahs_read // 200  # Roughly 200 ayahs per juz
+    
+    return {
+        "progress_entries": progress[:100],  # Last 100 entries
+        "stats": {
+            "total_ayahs_read": total_ayahs_read,
+            "total_memorized": total_memorized,
+            "surahs_touched": len(surahs_read),
+            "juz_completed_estimate": min(juz_completed, 30)
+        }
+    }
+
+@api_router.get("/quran/reading-progress/surah/{surah_number}")
+async def get_surah_reading_progress(surah_number: int, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    progress = await db.quran_reading_progress.find(
+        {"user_id": user.user_id, "surah_number": surah_number},
+        {"_id": 0}
+    ).to_list(500)
+    
+    # Build a set of read and memorized ayahs
+    read_ayahs = set()
+    memorized_ayahs = set()
+    
+    for p in progress:
+        for ayah in range(p["ayah_start"], p["ayah_end"] + 1):
+            if p.get("is_read"):
+                read_ayahs.add(ayah)
+            if p.get("is_memorized"):
+                memorized_ayahs.add(ayah)
+    
+    return {
+        "surah_number": surah_number,
+        "read_ayahs": sorted(list(read_ayahs)),
+        "memorized_ayahs": sorted(list(memorized_ayahs)),
+        "total_read": len(read_ayahs),
+        "total_memorized": len(memorized_ayahs)
+    }
+
+# Quran multiple ayahs endpoint
+@api_router.get("/quran/ayahs/{sura_number}")
+async def get_multiple_ayahs(
+    sura_number: int,
+    start_ayah: int = 1,
+    count: int = 10,
+    language: str = "bosnian"
+):
+    translation_key = "bosnian_korkut" if language == "bosnian" else "croatian_korkut"
+    
+    try:
+        async with httpx.AsyncClient() as http_client:
+            url = f"https://quranenc.com/api/v1/translation/sura/{translation_key}/{sura_number}"
+            response = await http_client.get(url, timeout=15.0)
+            response.raise_for_status()
+            
+            data = response.json()
+            all_ayahs = data.get("result", [])
+            
+            # Filter by range
+            end_ayah = min(start_ayah + count - 1, len(all_ayahs))
+            selected_ayahs = all_ayahs[start_ayah - 1:end_ayah]
+            
+            surah_info = next((s for s in QURAN_SURAHS_INFO if s["number"] == sura_number), None)
+            
+            return {
+                "sura_number": sura_number,
+                "sura_info": surah_info,
+                "start_ayah": start_ayah,
+                "end_ayah": end_ayah,
+                "total_ayahs": len(all_ayahs),
+                "ayahs": selected_ayahs
+            }
+    except Exception as e:
+        logger.error(f"Error fetching ayahs: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch ayahs")
+
 app.include_router(api_router)
 
 app.add_middleware(
