@@ -7,9 +7,10 @@ import time
 from datetime import datetime, timedelta
 
 class BereketAPITester:
-    def __init__(self, base_url="https://barakah-app.preview.emergentagent.com"):
-        self.base_url = base_url
-        self.api_url = f"{base_url}/api"
+    def __init__(self, base_url="http://localhost:8001"):
+        # Use localhost for testing since we're running inside the container
+        self.base_url = "http://localhost:8001"
+        self.api_url = f"{self.base_url}/api"
         self.session = requests.Session()  # Use session to handle cookies
         self.session_token = None
         self.user_data = None
