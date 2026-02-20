@@ -38,14 +38,6 @@ function AppRouter() {
         }
       />
       <Route
-        path="/prayers"
-        element={
-          <ProtectedRoute>
-            {({ user }) => <Prayers user={user} />}
-          </ProtectedRoute>
-        }
-      />
-      <Route
         path="/sadaqah"
         element={
           <ProtectedRoute>
