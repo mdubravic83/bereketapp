@@ -259,7 +259,7 @@ export default function PrayerTimes({ user }) {
   return (
     <Layout user={user}>
       <div className="max-w-4xl mx-auto px-6 py-8 md:py-12">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-3xl md:text-4xl font-heading font-bold text-[#292524] mb-2">
               {lang === 'hr' ? 'Vaktija' : 'Prayer Times'}
