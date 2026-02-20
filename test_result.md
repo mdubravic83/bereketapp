@@ -144,6 +144,28 @@ backend:
         - working: true
           agent: "testing"
           comment: "VERIFIED: English (language=en) returns proper English translation. Croatian (language=hr) returns proper Bosnian/Croatian translation. Both language endpoints working correctly."
+  - task: "Quran Multiple Ayahs API with Arabic Text"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Multiple ayahs API (/api/quran/ayahs/{sura_number}) correctly returns 'arabic_text' field in all result list items. Tested with Al-Fatihah, all 3 ayahs contain proper Arabic text."
+  - task: "Quran Audio URLs Functionality"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: Audio URLs are returned correctly. Single ayah audio API returns valid HTTP URLs. Surah audio API returns array of ayahs with valid audio URLs. All URLs point to proper audio resources."
 
 frontend:
   - task: "Fix Backend URL configuration"
