@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import axios from 'axios';
@@ -7,6 +7,9 @@ import {
   Settings, Eye, EyeOff, BookOpen, Check, BookMarked,
   Volume2, Headphones, Type, Repeat, Repeat1, Infinity as InfinityIcon
 } from 'lucide-react';
+
+// AlQuran.cloud CDN base URL for faster audio loading
+const ALQURAN_CDN_BASE = "https://cdn.islamic.network/quran/audio";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
