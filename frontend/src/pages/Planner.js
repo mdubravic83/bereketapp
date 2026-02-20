@@ -5,7 +5,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { 
   Calendar, Plus, Trash2, Check, Clock, Download,
-  ChevronLeft, ChevronRight, Bell, Repeat, Link2
+  ChevronLeft, ChevronRight, Bell, Repeat, Link2, Sun, Moon, Sunrise
 } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -20,6 +20,15 @@ const EVENT_TYPES = [
   { id: 'general', label_en: 'General', label_hr: 'Općenito', color: 'bg-stone-500', icon: '📌' },
 ];
 
+const PRAYER_NAMES = {
+  Fajr: { en: 'Fajr', hr: 'Sabah', icon: '🌅' },
+  Sunrise: { en: 'Sunrise', hr: 'Izlazak sunca', icon: '☀️' },
+  Dhuhr: { en: 'Dhuhr', hr: 'Podne', icon: '🌞' },
+  Asr: { en: 'Asr', hr: 'Ikindija', icon: '🌤️' },
+  Maghrib: { en: 'Maghrib', hr: 'Akšam', icon: '🌅' },
+  Isha: { en: 'Isha', hr: 'Jacija', icon: '🌙' },
+};
+
 const RECURRENCE_OPTIONS = [
   { value: '', label_en: 'No repeat', label_hr: 'Bez ponavljanja' },
   { value: 'FREQ=DAILY', label_en: 'Daily', label_hr: 'Dnevno' },
@@ -32,11 +41,14 @@ export default function Planner({ user }) {
   const lang = i18n.language;
   
   const [events, setEvents] = useState([]);
+  const [prayerTimes, setPrayerTimes] = useState(null);
+  const [prayerLog, setPrayerLog] = useState(null);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [showModal, setShowModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [customActivities, setCustomActivities] = useState([]);
   const [viewMode, setViewMode] = useState('day'); // 'day', 'week', 'month'
+  const [showPrayerTimes, setShowPrayerTimes] = useState(true);
   
   const [newEvent, setNewEvent] = useState({
     title: '',
@@ -53,10 +65,16 @@ export default function Planner({ user }) {
   useEffect(() => {
     fetchEvents();
     fetchCustomActivities();
+    fetchPrayerTimes();
+    fetchPrayerLog();
   }, []);
 
   useEffect(() => {
     fetchEvents();
+    if (viewMode === 'day') {
+      fetchPrayerTimes();
+      fetchPrayerLog();
+    }
   }, [selectedDate, viewMode]);
 
   const fetchEvents = async () => {
