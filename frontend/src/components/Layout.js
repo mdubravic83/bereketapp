@@ -32,6 +32,7 @@ export default function Layout({ children, user }) {
     { path: '/prayer-times', icon: Clock, label: i18n.language === 'hr' ? 'Vaktija' : 'Prayer Times' },
     { path: '/qibla', icon: Compass, label: i18n.language === 'hr' ? 'Kibla' : 'Qibla' },
     { path: '/quran-reader', icon: BookOpen, label: i18n.language === 'hr' ? 'Kuran' : 'Quran' },
+    { path: '/dhikr', icon: Sparkles, label: i18n.language === 'hr' ? 'Zikr' : 'Dhikr' },
     { path: '/bereket', icon: Gem, label: i18n.language === 'hr' ? 'Bereket' : 'Barakah' },
   ];
 
