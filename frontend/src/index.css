@@ -1,8 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Naskh+Arabic&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Naskh+Arabic&family=Amiri&family=Scheherazade+New&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Arabic Font Styles */
+.font-arabic {
+    font-family: 'Noto Naskh Arabic', 'Arial', sans-serif;
+}
+
+.font-uthmani {
+    font-family: 'Scheherazade New', 'Amiri', 'Noto Naskh Arabic', serif;
+    letter-spacing: 0.02em;
+}
+
+.font-indopak {
+    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    font-style: normal;
+}
 
 body {
     margin: 0;
