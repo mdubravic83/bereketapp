@@ -4,7 +4,8 @@ import Layout from '../components/Layout';
 import axios from 'axios';
 import { 
   Clock, MapPin, Sun, Sunrise, Moon, CloudSun, Sunset, 
-  Settings, Plus, Minus, Check, CheckCircle2, ChevronLeft, ChevronRight, Calendar
+  Settings, Plus, Minus, Check, CheckCircle2, ChevronLeft, ChevronRight, Calendar,
+  Navigation, Search, X
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -39,25 +40,59 @@ const PRAYER_NAMES = {
   },
 };
 
-const POPULAR_CITIES = [
-  { city: 'Sarajevo', country: 'Bosnia and Herzegovina' },
+// World cities list
+const WORLD_CITIES = [
   { city: 'Zagreb', country: 'Croatia' },
+  { city: 'Sarajevo', country: 'Bosnia and Herzegovina' },
   { city: 'Mostar', country: 'Bosnia and Herzegovina' },
   { city: 'Tuzla', country: 'Bosnia and Herzegovina' },
-  { city: 'Rijeka', country: 'Croatia' },
-  { city: 'Split', country: 'Croatia' },
+  { city: 'Ljubljana', country: 'Slovenia' },
+  { city: 'Beograd', country: 'Serbia' },
+  { city: 'Skopje', country: 'North Macedonia' },
+  { city: 'Pristina', country: 'Kosovo' },
+  { city: 'Vienna', country: 'Austria' },
+  { city: 'Munich', country: 'Germany' },
+  { city: 'Berlin', country: 'Germany' },
+  { city: 'Frankfurt', country: 'Germany' },
+  { city: 'London', country: 'United Kingdom' },
+  { city: 'Paris', country: 'France' },
+  { city: 'Amsterdam', country: 'Netherlands' },
+  { city: 'Brussels', country: 'Belgium' },
+  { city: 'Stockholm', country: 'Sweden' },
+  { city: 'Oslo', country: 'Norway' },
+  { city: 'Copenhagen', country: 'Denmark' },
+  { city: 'Istanbul', country: 'Turkey' },
+  { city: 'Ankara', country: 'Turkey' },
+  { city: 'Dubai', country: 'UAE' },
+  { city: 'Riyadh', country: 'Saudi Arabia' },
+  { city: 'Mecca', country: 'Saudi Arabia' },
+  { city: 'Medina', country: 'Saudi Arabia' },
+  { city: 'Cairo', country: 'Egypt' },
+  { city: 'Doha', country: 'Qatar' },
+  { city: 'Kuwait City', country: 'Kuwait' },
+  { city: 'New York', country: 'USA' },
+  { city: 'Los Angeles', country: 'USA' },
+  { city: 'Chicago', country: 'USA' },
+  { city: 'Toronto', country: 'Canada' },
+  { city: 'Sydney', country: 'Australia' },
+  { city: 'Melbourne', country: 'Australia' },
+  { city: 'Kuala Lumpur', country: 'Malaysia' },
+  { city: 'Jakarta', country: 'Indonesia' },
 ];
 
 export default function PrayerTimes({ user }) {
   const { i18n } = useTranslation();
-  const [city, setCity] = useState('Sarajevo');
-  const [country, setCountry] = useState('Bosnia and Herzegovina');
+  const [city, setCity] = useState('Zagreb');
+  const [country, setCountry] = useState('Croatia');
   const [prayerData, setPrayerData] = useState(null);
   const [prayersStatus, setPrayersStatus] = useState(null);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [locationSearch, setLocationSearch] = useState('');
+  const [geoLoading, setGeoLoading] = useState(false);
   const [updating, setUpdating] = useState(null);
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
