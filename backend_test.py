@@ -1024,6 +1024,13 @@ class BereketAPITester:
         self.test_quran_surahs()
         self.test_quran_audio_api()
         
+        # REVIEW REQUEST TESTS: Critical Quran functionality verification
+        print("\n🕌 REVIEW REQUEST TESTS: Quran Translation & Audio Verification...")
+        print("-" * 50)
+        self.test_quran_translation_languages()
+        self.test_quran_multiple_ayahs_arabic_text()
+        self.test_quran_audio_urls_validity()
+        
         # Verify other prayer endpoints integrity
         print("\n🔍 Verifying Prayer Endpoints Integrity...")
         print("-" * 50)
