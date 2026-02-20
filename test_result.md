@@ -102,45 +102,9 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix Quran Mobile UI and Audio Playback Issues"
+user_problem_statement: "Test Bereket App backend APIs for new features"
 
 backend:
-  - task: "Fix CORS and Backend URL for Registration"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "main"
-          comment: "Fixed CORS middleware position and verified manual registration API works."
-  - task: "Fix Prayer Settings Serialization"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: false
-          agent: "testing"
-          comment: "520 error on prayer settings due to ObjectId serialization."
-        - working: true
-          agent: "main"
-          comment: "Added manual pop of _id from preference responses."
-  - task: "Support English Translation and Fix Croatian Fallback"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "main"
-          comment: "Updated translation key logic to support 'en' and fallback 'hr' to 'bosnian_korkut'."
   - task: "Authentication API Testing"
     implemented: true
     working: true
@@ -151,8 +115,8 @@ backend:
     status_history:
         - working: true
           agent: "testing"
-          comment: "Successfully tested login with test2026feb@test.com credentials. Authentication working correctly with session cookies and Authorization headers."
-  - task: "Quran Reading Progress API Testing"
+          comment: "Successfully tested login with test2026feb@test.com / TestPass123! credentials. Authentication working correctly with session cookies and Authorization headers."
+  - task: "Daily Summary API Testing"
     implemented: true
     working: true
     file: "backend/server.py"
@@ -162,8 +126,8 @@ backend:
     status_history:
         - working: true
           agent: "testing"
-          comment: "POST /api/quran/reading-progress and GET /api/quran/reading-progress/surah/{surah_number} both working correctly. Successfully tested marking ayahs as read and memorized."
-  - task: "Quran Listened API Testing"
+          comment: "GET /api/bereket/daily-summary working correctly. Returns comprehensive daily stats including total_points, level, level_emoji, quran stats (listened_today, total_read, total_memorized), prayers_completed, dhikr_count, activities_logged."
+  - task: "Custom Activities APIs Testing"
     implemented: true
     working: true
     file: "backend/server.py"
@@ -173,8 +137,8 @@ backend:
     status_history:
         - working: true
           agent: "testing"
-          comment: "POST /api/quran/listened and GET /api/quran/listened-today both working correctly. Successfully tested logging listened ayahs and retrieving today's listened count."
-  - task: "Prayer Times API Testing"
+          comment: "All Custom Activities APIs working correctly: GET /api/bereket/custom-activities (list user's activities), POST /api/bereket/custom-activities (create new activity), DELETE /api/bereket/custom-activities/{activity_id} (delete activity). Successfully tested full CRUD operations."
+  - task: "Journal APIs Testing"
     implemented: true
     working: true
     file: "backend/server.py"
@@ -184,7 +148,18 @@ backend:
     status_history:
         - working: true
           agent: "testing"
-          comment: "GET /api/prayer-times/city working correctly with Sarajevo, Bosnia parameters. Returns proper prayer times structure with all required fields."
+          comment: "All Journal APIs working correctly: GET /api/journal/entries (list entries), POST /api/journal/entries (create entry with title, content, mood, niyyah, shukr), GET /api/journal/entries/{date} (get entry by date). Successfully tested full journal functionality."
+  - task: "Planner APIs Testing"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "All Planner APIs working correctly: GET /api/planner/events (list events), POST /api/planner/events (create event), PUT /api/planner/events/{event_id}/complete (toggle complete), GET /api/planner/export/ical (export iCal with correct text/calendar content type). Successfully tested full planner functionality including iCal export."
 
 frontend:
   - task: "Fix Backend URL configuration"
