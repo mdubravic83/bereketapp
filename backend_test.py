@@ -433,9 +433,11 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
+        headers = {"Authorization": f"Bearer {self.session_token}"}
+            
         try:
             # Test getting prayer settings (main agent claims this was fixed)
-            response = self.session.get(f"{self.api_url}/prayer-settings", timeout=10)
+            response = self.session.get(f"{self.api_url}/prayer-settings", headers=headers, timeout=10)
             
             if response.status_code == 520:
                 self.log_result("Prayer Settings", False, error_msg="520 error - ObjectId serialization issue NOT FIXED")
@@ -458,6 +460,7 @@ class BereketAPITester:
                     update_response = self.session.post(
                         f"{self.api_url}/prayer-settings",
                         json=update_data,
+                        headers=headers,
                         timeout=10
                     )
                     
