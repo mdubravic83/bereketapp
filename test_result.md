@@ -141,6 +141,50 @@ backend:
         - working: true
           agent: "main"
           comment: "Updated translation key logic to support 'en' and fallback 'hr' to 'bosnian_korkut'."
+  - task: "Authentication API Testing"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Successfully tested login with test2026feb@test.com credentials. Authentication working correctly with session cookies and Authorization headers."
+  - task: "Quran Reading Progress API Testing"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "POST /api/quran/reading-progress and GET /api/quran/reading-progress/surah/{surah_number} both working correctly. Successfully tested marking ayahs as read and memorized."
+  - task: "Quran Listened API Testing"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "POST /api/quran/listened and GET /api/quran/listened-today both working correctly. Successfully tested logging listened ayahs and retrieving today's listened count."
+  - task: "Prayer Times API Testing"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "GET /api/prayer-times/city working correctly with Sarajevo, Bosnia parameters. Returns proper prayer times structure with all required fields."
 
 frontend:
   - task: "Fix Backend URL configuration"
