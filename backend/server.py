@@ -1338,7 +1338,7 @@ async def get_prayer_settings(authorization: Optional[str] = None, session_token
     settings = await db.prayer_settings.find_one({"user_id": user.user_id}, {"_id": 0})
     
     if not settings:
-        settings = {
+        new_settings = {
             "user_id": user.user_id,
             "fajr_adjustment": 0,
             "dhuhr_adjustment": 0,
@@ -1349,7 +1349,9 @@ async def get_prayer_settings(authorization: Optional[str] = None, session_token
             "default_country": "Bosnia and Herzegovina",
             "created_at": datetime.now(timezone.utc).isoformat()
         }
-        await db.prayer_settings.insert_one(settings)
+        # Insert without affecting the original dict
+        await db.prayer_settings.insert_one(new_settings.copy())
+        return new_settings
     
     return settings
 
