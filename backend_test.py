@@ -88,7 +88,46 @@ class BereketAppAPITester:
         
         return False
 
-    def test_login_existing_user(self):
+    def test_register_test_user(self):
+        """Register the test user if it doesn't exist"""
+        test_user = {
+            "name": "Test User 2026",
+            "email": "test2026feb@test.com",
+            "password": "TestPass123!"
+        }
+        
+        try:
+            response = self.session.post(
+                f"{self.api_url}/auth/register",
+                json=test_user,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if 'user' in data and 'session_token' in data:
+                    self.session_token = data['session_token']
+                    self.user_data = data['user']
+                    self.log_result("Register Test User", True, f"Test user registered with ID: {self.user_data.get('user_id')}")
+                    return True
+                else:
+                    self.log_result("Register Test User", False, error_msg="Missing user or session_token in response")
+            elif response.status_code == 400:
+                # User already exists, try to login
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                if "already registered" in error_detail:
+                    self.log_result("Register Test User", True, "Test user already exists, will try login")
+                    return True
+                else:
+                    self.log_result("Register Test User", False, error_msg=f"Registration failed: {error_detail}")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Register Test User", False, error_msg=f"Registration failed: {error_detail}")
+            
+        except Exception as e:
+            self.log_result("Register Test User", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
         """Test login with existing test user from review request"""
         login_data = {
             "email": "test2026feb@test.com",
