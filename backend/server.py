@@ -196,6 +196,22 @@ class QuranDailyLogCreate(BaseModel):
     pages_read: int
     time_spent: int
 
+class QuranAyahTranslation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    sura: int
+    aya: int
+    arabic_text: Optional[str] = None
+    translation: str
+    translator_name: Optional[str] = None
+    footnotes: Optional[str] = None
+
+class QuranSurahInfo(BaseModel):
+    number: int
+    name: str
+    name_arabic: str
+    total_ayahs: int
+    revelation_place: str
+
 async def get_current_user(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
     token = None
     if session_token:
