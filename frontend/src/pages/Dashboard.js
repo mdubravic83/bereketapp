@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import axios from 'axios';
-import { BookMarked, HandCoins, Heart, Sparkles as SparklesIcon, Calendar, BookOpen, Headphones, Gem } from 'lucide-react';
+import { BookMarked, HandCoins, Heart, Sparkles as SparklesIcon, Calendar, BookOpen, Headphones, Gem, TrendingUp } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -13,27 +13,21 @@ export default function Dashboard({ user }) {
   const [prayers, setPrayers] = useState(null);
   const [dailyContent, setDailyContent] = useState(null);
   const [dhikrCount, setDhikrCount] = useState(null);
-  const [quranStats, setQuranStats] = useState(null);
-  const [listenedToday, setListenedToday] = useState([]);
-  const [bereketStats, setBereketStats] = useState(null);
+  const [dailySummary, setDailySummary] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [prayersRes, contentRes, dhikrRes, quranRes, listenedRes, bereketRes] = await Promise.all([
+        const [prayersRes, contentRes, dhikrRes, summaryRes] = await Promise.all([
           axios.get(`${API}/prayers/today`, { withCredentials: true }),
           axios.get(`${API}/daily-content`, { withCredentials: true }),
           axios.get(`${API}/dhikr/today`, { withCredentials: true }),
-          axios.get(`${API}/quran/reading-progress`, { withCredentials: true }).catch(() => ({ data: null })),
-          axios.get(`${API}/quran/listened-today`, { withCredentials: true }).catch(() => ({ data: { listened_ayahs: [] } })),
-          axios.get(`${API}/bereket/today`, { withCredentials: true }).catch(() => ({ data: null })),
+          axios.get(`${API}/bereket/daily-summary`, { withCredentials: true }).catch(() => ({ data: null })),
         ]);
         setPrayers(prayersRes.data);
         setDailyContent(contentRes.data);
         setDhikrCount(dhikrRes.data);
-        setQuranStats(quranRes.data);
-        setListenedToday(listenedRes.data?.listened_ayahs || []);
-        setBereketStats(bereketRes.data);
+        setDailySummary(summaryRes.data);
       } catch (error) {
         console.error('Error fetching data:', error);
       }
