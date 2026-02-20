@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookMarked, Heart, HandCoins, Sparkles, User, LogOut, Globe, Gem, Book, Clock, BookOpen } from 'lucide-react';
+import { Home, Gem, Sparkles, LogOut, Globe, BookOpen, Clock } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -31,7 +31,6 @@ export default function Layout({ children, user }) {
     { path: '/prayer-times', icon: Clock, label: i18n.language === 'hr' ? 'Vaktija' : 'Prayer Times' },
     { path: '/quran-reader', icon: BookOpen, label: i18n.language === 'hr' ? 'Kuran' : 'Quran' },
     { path: '/bereket', icon: Gem, label: i18n.language === 'hr' ? 'Bereket' : 'Barakah' },
-    { path: '/prayers', icon: BookMarked, label: t('prayers') },
     { path: '/dhikr', icon: Sparkles, label: t('dhikr') },
   ];
 
@@ -41,29 +40,28 @@ export default function Layout({ children, user }) {
       <header className="hidden md:block bg-white/80 backdrop-blur-sm border-b border-stone-200/60 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+            <Link to="/dashboard" className="flex items-center gap-3">
               <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
               <h1 className="text-2xl font-heading font-semibold text-[#292524] tracking-tight">
                 {t('app_name')}
               </h1>
-            </div>
+            </Link>
 
-            <nav className="flex items-center gap-6">
+            <nav className="flex items-center gap-2">
               {navItems.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
-                  data-testid={`nav-${item.path.slice(1)}`}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full font-medium transition-all ${
                     location.pathname === item.path
-                      ? 'bg-primary text-white'
-                      : 'text-[#57534E] hover:bg-[#E6E2DE]'
+                      ? 'bg-primary text-white shadow-md'
+                      : 'text-[#57534E] hover:bg-stone-100 hover:text-[#292524]'
                   }`}
                 >
                   <item.icon className="w-4 h-4" />
-                  {item.label}
+                  <span>{item.label}</span>
                 </Link>
               ))}
             </nav>
@@ -71,22 +69,20 @@ export default function Layout({ children, user }) {
             <div className="flex items-center gap-3">
               <button
                 onClick={toggleLanguage}
-                data-testid="language-toggle"
-                className="p-2 rounded-full hover:bg-[#E6E2DE] transition-colors"
+                className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-stone-100 transition-all text-[#57534E]"
                 title={t('language')}
               >
-                <Globe className="w-5 h-5 text-[#57534E]" />
-                <span className="ml-1 text-sm font-medium text-[#57534E]">
+                <Globe className="w-5 h-5" />
+                <span className="text-sm font-medium">
                   {i18n.language.toUpperCase()}
                 </span>
               </button>
               <button
                 onClick={handleLogout}
-                data-testid="logout-button"
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#E6E2DE] text-[#292524] hover:bg-[#D6D2CE] transition-all font-medium"
+                className="flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 text-[#292524] hover:bg-stone-200 transition-all font-medium"
               >
                 <LogOut className="w-4 h-4" />
-                {t('logout')}
+                <span className="hidden lg:inline">{t('logout')}</span>
               </button>
             </div>
           </div>
@@ -94,26 +90,32 @@ export default function Layout({ children, user }) {
       </header>
 
       {/* Main Content */}
-      <main className="pb-20 md:pb-6">{children}</main>
+      <main className="pb-20 md:pb-8">{children}</main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-stone-200/60 pb-safe z-50">
-        <div className="grid grid-cols-5 gap-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              data-testid={`mobile-nav-${item.path.slice(1)}`}
-              className={`flex flex-col items-center gap-1 py-3 transition-colors ${
-                location.pathname === item.path
-                  ? 'text-primary'
-                  : 'text-[#A8A29E]'
-              }`}
-            >
-              <item.icon className="w-5 h-5" />
-              <span className="text-xs font-medium">{item.label}</span>
-            </Link>
-          ))}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-stone-200/60 pb-safe z-50 shadow-lg-up">
+        <div className="flex justify-around items-center h-16 px-2">
+          {navItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-all duration-300 ${
+                  isActive ? 'text-primary' : 'text-stone-400 hover:text-stone-600'
+                }`}
+              >
+                <div className={`p-1.5 rounded-xl transition-all ${
+                  isActive ? 'bg-primary/10' : 'bg-transparent'
+                }`}>
+                  <item.icon className={`w-5 h-5 ${isActive ? 'fill-current' : ''}`} />
+                </div>
+                <span className="text-[10px] font-medium tracking-wide">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </div>
