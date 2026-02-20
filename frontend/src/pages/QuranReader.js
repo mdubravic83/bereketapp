@@ -5,7 +5,7 @@ import axios from 'axios';
 import { 
   Book, ChevronLeft, ChevronRight, Play, Pause, 
   Settings, Eye, EyeOff, BookOpen, Check, BookMarked,
-  Volume2, Headphones, Type
+  Volume2, Headphones, Type, Repeat, Repeat1, Infinity as InfinityIcon
 } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -19,9 +19,18 @@ const READING_MODES = {
 
 const FONT_STYLES = {
   uthmani: { name: 'Uthmani (Medina)', className: 'font-uthmani' },
-  indopak: { name: 'IndoPak', className: 'font-indopak' },
+  indopak: { name: 'IndoPak (Nastaliq)', className: 'font-indopak' },
   simple: { name: 'Simple Arabic', className: 'font-arabic' },
 };
+
+const REPEAT_OPTIONS = [
+  { value: 0, label_en: 'No Repeat', label_hr: 'Bez ponavljanja' },
+  { value: 1, label_en: '1 Time', label_hr: '1 put' },
+  { value: 3, label_en: '3 Times', label_hr: '3 puta' },
+  { value: 5, label_en: '5 Times', label_hr: '5 puta' },
+  { value: 10, label_en: '10 Times', label_hr: '10 puta' },
+  { value: -1, label_en: 'Infinite', label_hr: 'Beskonačno' },
+];
 
 export default function QuranReader({ user }) {
   const { i18n } = useTranslation();
@@ -57,6 +66,10 @@ export default function QuranReader({ user }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
   
+  // Hifz Mode (Repeat)
+  const [repeatMode, setRepeatMode] = useState(0); // 0 = no repeat, -1 = infinite, N = N times
+  const [currentRepeat, setCurrentRepeat] = useState(0);
+  
   // Progress tracking
   const [surahProgress, setSurahProgress] = useState({ read_ayahs: [], memorized_ayahs: [] });
   const [listenedToday, setListenedToday] = useState([]);
@@ -75,6 +88,33 @@ export default function QuranReader({ user }) {
       fetchSurahProgress();
     }
   }, [selectedSura, selectedAya, preferences.reading_mode, preferences.ayahs_per_view, surahs]);
+
+  // Audio effect to handle play/pause and source changes safely
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const playAudio = async () => {
+      try {
+        if (audioUrl && isPlaying) {
+          audio.src = audioUrl;
+          await audio.play();
+        } else {
+          audio.pause();
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          console.error('Audio playback error:', error);
+        }
+      }
+    };
+
+    playAudio();
+
+    return () => {
+      audio.pause();
+    };
+  }, [audioUrl, isPlaying]);
 
   const fetchSurahs = async () => {
     try {
@@ -165,7 +205,6 @@ export default function QuranReader({ user }) {
   };
 
   const fetchAudio = async (surah, ayah) => {
-    // Check if Aziz Alili selected - no audio API available
     if (preferences.preferred_reciter === 'aziz_alili') {
       return null;
     }
@@ -176,7 +215,6 @@ export default function QuranReader({ user }) {
         `${API}/quran/audio/${preferences.preferred_reciter}/${surah}/${ayah}`,
         { withCredentials: true }
       );
-      setAudioUrl(response.data.audio_url);
       return response.data.audio_url;
     } catch (error) {
       console.error('Error fetching audio:', error);
@@ -188,15 +226,75 @@ export default function QuranReader({ user }) {
 
   const toggleAudio = async () => {
     if (isPlaying) {
-      audioRef.current?.pause();
       setIsPlaying(false);
+      setAudioUrl(null); // Clear URL to stop completely
     } else {
-      if (!audioUrl) {
-        const url = await fetchAudio(selectedSura, selectedAya);
-        if (!url) return;
+      const url = await fetchAudio(selectedSura, selectedAya);
+      if (url) {
+        setAudioUrl(url);
+        setIsPlaying(true);
+        setCurrentRepeat(0); // Reset repeat count on manual start
       }
-      audioRef.current?.play();
-      setIsPlaying(true);
+    }
+  };
+
+  const handleAudioEnded = async () => {
+    logListened();
+
+    // Hifz/Repeat Logic
+    if (repeatMode !== 0) {
+      if (repeatMode === -1 || currentRepeat < repeatMode - 1) {
+        // Increment repeat count and replay current ayah
+        setCurrentRepeat(prev => prev + 1);
+        const audio = audioRef.current;
+        if (audio) {
+            audio.currentTime = 0;
+            try {
+                await audio.play();
+            } catch (e) {
+                console.error("Replay error", e);
+            }
+        }
+        return; 
+      }
+    }
+    
+    // Reset repeat count when moving to next ayah
+    setCurrentRepeat(0);
+
+    // Auto-advance logic
+    const currentSurah = surahs.find(s => s.number === selectedSura);
+    if (!currentSurah) return;
+
+    if (preferences.reading_mode === 'ayah') {
+      if (selectedAya < currentSurah.total_ayahs) {
+        const nextAyah = selectedAya + 1;
+        setSelectedAya(nextAyah);
+        // Pre-fetch and play next audio
+        const nextUrl = await fetchAudio(selectedSura, nextAyah);
+        if (nextUrl) {
+           setAudioUrl(nextUrl);
+           // isPlaying is already true, so effect will trigger play
+        } else {
+           setIsPlaying(false);
+        }
+      } else if (selectedSura < 114) {
+        // Next Surah
+        const nextSurah = selectedSura + 1;
+        setSelectedSura(nextSurah);
+        setSelectedAya(1);
+        const nextUrl = await fetchAudio(nextSurah, 1);
+         if (nextUrl) {
+           setAudioUrl(nextUrl);
+        } else {
+           setIsPlaying(false);
+        }
+      } else {
+        setIsPlaying(false);
+      }
+    } else {
+      // In other modes, just stop for now or implement complex scrolling logic
+      setIsPlaying(false);
     }
   };
 
@@ -213,31 +311,13 @@ export default function QuranReader({ user }) {
     }
   };
 
-  useEffect(() => {
-    if (audioUrl && audioRef.current) {
-      audioRef.current.src = audioUrl;
-      if (isPlaying) {
-        audioRef.current.play();
-      }
-    }
-  }, [audioUrl]);
-
-  const handleAudioEnded = () => {
-    setIsPlaying(false);
-    logListened();
-    
-    // Auto-advance to next ayah in single ayah mode
-    if (preferences.reading_mode === 'ayah') {
-      handleNext();
-    }
-  };
-
   const handleNext = () => {
     const currentSurah = surahs.find(s => s.number === selectedSura);
     if (!currentSurah) return;
 
-    setAudioUrl(null);
+    // Stop audio when manually navigating
     setIsPlaying(false);
+    setAudioUrl(null);
 
     if (preferences.reading_mode === 'ayah') {
       if (selectedAya < currentSurah.total_ayahs) {
@@ -263,8 +343,9 @@ export default function QuranReader({ user }) {
   };
 
   const handlePrevious = () => {
-    setAudioUrl(null);
+    // Stop audio when manually navigating
     setIsPlaying(false);
+    setAudioUrl(null);
 
     if (preferences.reading_mode === 'ayah') {
       if (selectedAya > 1) {
@@ -317,6 +398,13 @@ export default function QuranReader({ user }) {
 
   return (
     <Layout user={user}>
+      {/* Hidden Audio Element */}
+      <audio 
+        ref={audioRef} 
+        onEnded={handleAudioEnded}
+        preload="auto"
+      />
+
       <div className="max-w-4xl mx-auto px-6 py-8 md:py-12">
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
@@ -330,7 +418,6 @@ export default function QuranReader({ user }) {
           </div>
           <button
             onClick={() => setShowSettings(!showSettings)}
-            data-testid="settings-toggle"
             className="p-3 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-all"
           >
             <Settings className="w-5 h-5 text-[#57534E]" />
@@ -339,7 +426,7 @@ export default function QuranReader({ user }) {
 
         {/* Settings Panel */}
         {showSettings && (
-          <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6">
+          <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6 animate-in slide-in-from-top-2">
             <h2 className="text-lg font-heading font-semibold text-[#292524] mb-4">
               {lang === 'hr' ? 'Postavke' : 'Settings'}
             </h2>
@@ -355,7 +442,6 @@ export default function QuranReader({ user }) {
                     <button
                       key={mode}
                       onClick={() => savePreferences({ reading_mode: mode })}
-                      data-testid={`mode-${mode}`}
                       className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                         preferences.reading_mode === mode
                           ? 'bg-primary text-white'
@@ -368,6 +454,25 @@ export default function QuranReader({ user }) {
                 </div>
               </div>
 
+              {/* Hifz Mode / Repeat */}
+              <div>
+                 <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
+                   <Repeat className="w-4 h-4" />
+                   {lang === 'hr' ? 'Hifz Mode (Ponavljanje)' : 'Hifz Mode (Repeat)'}
+                 </label>
+                 <select
+                   value={repeatMode}
+                   onChange={(e) => setRepeatMode(Number(e.target.value))}
+                   className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
+                 >
+                   {REPEAT_OPTIONS.map(opt => (
+                     <option key={opt.value} value={opt.value}>
+                       {lang === 'hr' ? opt.label_hr : opt.label_en}
+                     </option>
+                   ))}
+                 </select>
+              </div>
+
               {/* Ayahs per view */}
               {preferences.reading_mode === 'custom' && (
                 <div>
@@ -377,7 +482,6 @@ export default function QuranReader({ user }) {
                   <select
                     value={preferences.ayahs_per_view}
                     onChange={(e) => savePreferences({ ayahs_per_view: parseInt(e.target.value) })}
-                    data-testid="ayahs-per-view"
                     className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
                   >
                     {[3, 5, 10, 15, 20].map(n => (
@@ -395,7 +499,6 @@ export default function QuranReader({ user }) {
                 <div className="flex gap-3">
                   <button
                     onClick={() => savePreferences({ show_arabic: !preferences.show_arabic })}
-                    data-testid="toggle-arabic"
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                       preferences.show_arabic
                         ? 'bg-primary/10 text-primary'
@@ -407,7 +510,6 @@ export default function QuranReader({ user }) {
                   </button>
                   <button
                     onClick={() => savePreferences({ show_translation: !preferences.show_translation })}
-                    data-testid="toggle-translation"
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
                       preferences.show_translation
                         ? 'bg-primary/10 text-primary'
@@ -429,7 +531,6 @@ export default function QuranReader({ user }) {
                 <select
                   value={preferences.arabic_font_style}
                   onChange={(e) => savePreferences({ arabic_font_style: e.target.value })}
-                  data-testid="font-style-select"
                   className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
                 >
                   {Object.entries(FONT_STYLES).map(([id, style]) => (
@@ -451,7 +552,6 @@ export default function QuranReader({ user }) {
                     setAudioUrl(null);
                     setIsPlaying(false);
                   }}
-                  data-testid="reciter-select"
                   className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
                 >
                   {reciters.map(reciter => (
@@ -467,24 +567,37 @@ export default function QuranReader({ user }) {
 
         {/* Surah/Ayah Selector */}
         <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            <select
-              value={selectedSura}
-              onChange={(e) => {
-                setSelectedSura(parseInt(e.target.value));
-                setSelectedAya(1);
-                setAudioUrl(null);
-                setIsPlaying(false);
-              }}
-              data-testid="surah-selector"
-              className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg"
-            >
-              {surahs.map(surah => (
-                <option key={surah.number} value={surah.number}>
-                  {surah.number}. {surah.name} - {surah.name_arabic} ({surah.total_ayahs} {lang === 'hr' ? 'ajeta' : 'ayahs'})
-                </option>
-              ))}
-            </select>
+          <div className="flex flex-col md:flex-row gap-4 items-center">
+             <div className="flex-1 w-full flex gap-2">
+                <button 
+                    onClick={handlePrevious}
+                    className="p-3 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
+                >
+                    <ChevronLeft className="w-5 h-5" />
+                </button>
+                <select
+                value={selectedSura}
+                onChange={(e) => {
+                    setSelectedSura(parseInt(e.target.value));
+                    setSelectedAya(1);
+                    setAudioUrl(null);
+                    setIsPlaying(false);
+                }}
+                className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg"
+                >
+                {surahs.map(surah => (
+                    <option key={surah.number} value={surah.number}>
+                    {surah.number}. {surah.name} - {surah.name_arabic} ({surah.total_ayahs} {lang === 'hr' ? 'ajeta' : 'ayahs'})
+                    </option>
+                ))}
+                </select>
+                <button 
+                    onClick={handleNext}
+                    className="p-3 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
+                >
+                    <ChevronRight className="w-5 h-5" />
+                </button>
+            </div>
 
             {preferences.reading_mode !== 'surah' && currentSurah && (
               <input
@@ -497,31 +610,34 @@ export default function QuranReader({ user }) {
                   setAudioUrl(null);
                   setIsPlaying(false);
                 }}
-                data-testid="ayah-input"
-                className="w-32 px-4 py-3 bg-white border border-stone-200 rounded-lg"
+                className="w-full md:w-32 px-4 py-3 bg-white border border-stone-200 rounded-lg text-center"
                 placeholder={lang === 'hr' ? 'Ajet' : 'Ayah'}
               />
             )}
 
             {/* Audio Controls */}
             {preferences.preferred_reciter !== 'aziz_alili' && (
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
+                <div className={`flex items-center px-3 py-2 rounded-lg border ${repeatMode !== 0 ? 'bg-accent/10 border-accent/30 text-accent' : 'bg-stone-50 border-stone-200 text-stone-400'}`}>
+                    {repeatMode === -1 ? <InfinityIcon className="w-4 h-4" /> : <Repeat1 className="w-4 h-4" />}
+                    {repeatMode > 0 && <span className="ml-1 text-xs font-bold">{repeatMode}x</span>}
+                </div>
+
                 <button
                   onClick={toggleAudio}
                   disabled={audioLoading}
-                  data-testid="audio-toggle"
                   className={`p-3 rounded-lg transition-all ${
                     isPlaying
-                      ? 'bg-primary text-white'
+                      ? 'bg-primary text-white shadow-lg scale-105'
                       : 'bg-stone-100 text-[#57534E] hover:bg-stone-200'
                   }`}
                 >
                   {audioLoading ? (
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
                   ) : isPlaying ? (
-                    <Pause className="w-5 h-5" />
+                    <Pause className="w-5 h-5 fill-current" />
                   ) : (
-                    <Play className="w-5 h-5" />
+                    <Play className="w-5 h-5 fill-current" />
                   )}
                 </button>
               </div>
@@ -552,7 +668,7 @@ export default function QuranReader({ user }) {
           </div>
         ) : preferences.reading_mode === 'ayah' && ayahData ? (
           /* Single Ayah View */
-          <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
+          <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card animate-in fade-in duration-500">
             <div className="text-center mb-6">
               <h2 className="text-2xl font-heading font-bold text-[#292524] mb-1">
                 {currentSurah?.name} - {currentSurah?.name_arabic}
@@ -560,188 +676,128 @@ export default function QuranReader({ user }) {
               <p className="text-sm text-[#57534E]">
                 {lang === 'hr' ? 'Ajet' : 'Ayah'} {ayahData.aya}
                 {surahProgress.read_ayahs?.includes(ayahData.aya) && (
-                  <span className="ml-2 text-primary">✓ {lang === 'hr' ? 'pročitano' : 'read'}</span>
+                  <span className="ml-2 text-primary font-medium">✓ {lang === 'hr' ? 'pročitano' : 'read'}</span>
                 )}
                 {surahProgress.memorized_ayahs?.includes(ayahData.aya) && (
-                  <span className="ml-2 text-accent">★ {lang === 'hr' ? 'napamet' : 'memorized'}</span>
+                  <span className="ml-2 text-accent font-medium">★ {lang === 'hr' ? 'napamet' : 'memorized'}</span>
                 )}
                 {isAyahListened(selectedSura, ayahData.aya) && (
-                  <span className="ml-2 text-blue-500">🎧 {lang === 'hr' ? 'preslušano' : 'listened'}</span>
+                  <span className="ml-2 text-blue-500 font-medium">🎧 {lang === 'hr' ? 'preslušano' : 'listened'}</span>
                 )}
               </p>
             </div>
 
             {preferences.show_arabic && ayahData.arabic_text && (
-              <div className="bg-primary/5 rounded-xl p-6 text-center mb-6">
-                <p className={`text-3xl ${fontClass} leading-loose text-[#292524]`} dir="rtl">
+              <div className="bg-primary/5 rounded-xl p-8 text-center mb-6">
+                <p className={`text-3xl md:text-4xl ${fontClass} leading-[2.5] text-[#292524]`} dir="rtl">
                   {ayahData.arabic_text}
                 </p>
               </div>
             )}
 
             {preferences.show_translation && (
-              <div className="bg-white rounded-xl p-6 border-l-4 border-primary mb-6">
-                <p className="text-lg text-[#292524] leading-relaxed">
+              <div className="bg-white rounded-xl p-6 border-l-4 border-primary mb-6 shadow-sm">
+                <p className="text-lg text-[#292524] leading-relaxed font-serif">
                   {ayahData.translation}
                 </p>
                 {ayahData.translator_name && (
-                  <p className="text-sm text-[#57534E] mt-4">— {ayahData.translator_name}</p>
+                  <p className="text-sm text-[#A8A29E] mt-4 italic">— {ayahData.translator_name}</p>
                 )}
               </div>
             )}
 
             {/* Mark Progress Buttons */}
-            <div className="flex flex-wrap gap-3 mb-6">
+            <div className="flex flex-wrap gap-3 mb-6 justify-center">
               <button
                 onClick={() => markAsRead(ayahData.aya, ayahData.aya, false)}
                 disabled={markingProgress}
-                data-testid="mark-read"
                 className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg font-medium hover:bg-primary/20 transition-all disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
-                {lang === 'hr' ? 'Pročitano' : 'Mark Read'}
+                {lang === 'hr' ? 'Označi kao pročitano' : 'Mark as Read'}
               </button>
               <button
                 onClick={() => markAsRead(ayahData.aya, ayahData.aya, true)}
                 disabled={markingProgress}
-                data-testid="mark-memorized"
                 className="flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent rounded-lg font-medium hover:bg-accent/20 transition-all disabled:opacity-50"
               >
                 <BookMarked className="w-4 h-4" />
-                {lang === 'hr' ? 'Napamet' : 'Memorized'}
-              </button>
-              {isAyahListened(selectedSura, ayahData.aya) && (
-                <span className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg font-medium">
-                  <Headphones className="w-4 h-4" />
-                  {lang === 'hr' ? 'Proučeno' : 'Listened'}
-                </span>
-              )}
-            </div>
-
-            {/* Navigation */}
-            <div className="flex items-center justify-between pt-6 border-t">
-              <button
-                onClick={handlePrevious}
-                disabled={selectedSura === 1 && selectedAya === 1}
-                data-testid="prev-btn"
-                className="flex items-center gap-2 px-6 py-3 bg-stone-100 text-[#292524] rounded-full font-medium hover:bg-stone-200 transition-all disabled:opacity-50"
-              >
-                <ChevronLeft className="w-5 h-5" />
-                {lang === 'hr' ? 'Prethodni' : 'Previous'}
-              </button>
-              <button
-                onClick={handleNext}
-                disabled={selectedSura === 114 && selectedAya === currentSurah?.total_ayahs}
-                data-testid="next-btn"
-                className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-full font-medium hover:bg-primary/90 transition-all disabled:opacity-50"
-              >
-                {lang === 'hr' ? 'Sljedeći' : 'Next'}
-                <ChevronRight className="w-5 h-5" />
+                {lang === 'hr' ? 'Označi kao naučeno' : 'Mark as Memorized'}
               </button>
             </div>
           </div>
-        ) : multipleAyahs ? (
-          /* Multiple Ayahs View */
-          <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
-            <div className="text-center mb-6">
-              <h2 className="text-2xl font-heading font-bold text-[#292524] mb-1">
-                {multipleAyahs.sura_info?.name} - {multipleAyahs.sura_info?.name_arabic}
-              </h2>
-              <p className="text-sm text-[#57534E]">
-                {lang === 'hr' ? 'Ajeti' : 'Ayahs'} {multipleAyahs.start_ayah} - {multipleAyahs.end_ayah}
-              </p>
-            </div>
-
-            <div className="space-y-4 max-h-[600px] overflow-y-auto">
-              {multipleAyahs.ayahs.map((ayah, index) => {
-                const ayahNumber = multipleAyahs.start_ayah + index;
-                const isRead = surahProgress.read_ayahs?.includes(ayahNumber);
-                const isMemorized = surahProgress.memorized_ayahs?.includes(ayahNumber);
-                const isListened = isAyahListened(selectedSura, ayahNumber);
-                
-                return (
-                  <div
-                    key={index}
-                    className={`rounded-xl p-4 border-l-4 transition-all ${
-                      isMemorized ? 'border-accent bg-accent/5' :
-                      isRead ? 'border-primary bg-primary/5' :
-                      isListened ? 'border-blue-400 bg-blue-50' :
-                      'border-stone-200 bg-white hover:border-primary/50'
-                    }`}
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                        {ayahNumber}
-                      </div>
-                      <div className="flex-1">
-                        {preferences.show_arabic && ayah.arabic_text && (
-                          <p className={`text-xl ${fontClass} leading-loose text-[#292524] mb-2`} dir="rtl">
-                            {ayah.arabic_text}
-                          </p>
-                        )}
-                        {preferences.show_translation && (
-                          <p className="text-[#292524] leading-relaxed">
-                            {ayah.translation}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+        ) : (
+          /* Multiple Ayahs / Surah View */
+          <div className="space-y-6">
+            {multipleAyahs?.ayahs.map((ayah) => (
+              <div 
+                key={ayah.aya}
+                id={`ayah-${ayah.aya}`} 
+                className={`bg-white/80 backdrop-blur-sm border ${ayah.aya === selectedAya ? 'border-primary ring-1 ring-primary' : 'border-stone-200/60'} rounded-2xl p-6 shadow-card transition-all duration-300`}
+                onClick={() => setSelectedAya(ayah.aya)}
+              >
+                <div className="flex justify-between items-start mb-4">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-stone-100 text-sm font-bold text-[#57534E]">
+                    {ayah.aya}
+                  </span>
+                  <div className="flex gap-2">
+                     {isAyahListened(selectedSura, ayah.aya) && <Headphones className="w-4 h-4 text-blue-400" />}
+                     {surahProgress.read_ayahs?.includes(ayah.aya) && <Check className="w-4 h-4 text-primary" />}
+                     {surahProgress.memorized_ayahs?.includes(ayah.aya) && <BookMarked className="w-4 h-4 text-accent" />}
                   </div>
-                );
-              })}
-            </div>
+                </div>
 
-            {/* Bulk Mark Progress */}
-            <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t">
-              <button
-                onClick={() => markAsRead(multipleAyahs.start_ayah, multipleAyahs.end_ayah, false)}
-                disabled={markingProgress}
-                data-testid="mark-all-read"
-                className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg font-medium hover:bg-primary/20 transition-all disabled:opacity-50"
-              >
-                <Check className="w-4 h-4" />
-                {lang === 'hr' ? 'Označi sve pročitano' : 'Mark All Read'}
-              </button>
-              <button
-                onClick={() => markAsRead(multipleAyahs.start_ayah, multipleAyahs.end_ayah, true)}
-                disabled={markingProgress}
-                data-testid="mark-all-memorized"
-                className="flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent rounded-lg font-medium hover:bg-accent/20 transition-all disabled:opacity-50"
-              >
-                <BookMarked className="w-4 h-4" />
-                {lang === 'hr' ? 'Označi sve napamet' : 'Mark All Memorized'}
-              </button>
-            </div>
+                {preferences.show_arabic && (
+                  <p className={`text-2xl md:text-3xl ${fontClass} leading-[2.2] text-right mb-4`} dir="rtl">
+                    {ayah.text}
+                  </p>
+                )}
 
-            {/* Navigation */}
-            <div className="flex items-center justify-between mt-6 pt-6 border-t">
-              <button
-                onClick={handlePrevious}
-                disabled={selectedSura === 1 && selectedAya === 1}
-                data-testid="prev-btn"
-                className="flex items-center gap-2 px-6 py-3 bg-stone-100 text-[#292524] rounded-full font-medium hover:bg-stone-200 transition-all disabled:opacity-50"
-              >
-                <ChevronLeft className="w-5 h-5" />
-                {lang === 'hr' ? 'Prethodni' : 'Previous'}
-              </button>
-              <button
-                onClick={handleNext}
-                disabled={selectedSura === 114 && multipleAyahs.end_ayah >= currentSurah?.total_ayahs}
-                data-testid="next-btn"
-                className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-full font-medium hover:bg-primary/90 transition-all disabled:opacity-50"
-              >
-                {lang === 'hr' ? 'Sljedeći' : 'Next'}
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
+                {preferences.show_translation && (
+                  <p className="text-lg text-[#292524] leading-relaxed border-t border-stone-100 pt-4 mt-4">
+                    {ayah.translation}
+                  </p>
+                )}
+                
+                {/* Individual Audio Play for List Item */}
+                 {preferences.preferred_reciter !== 'aziz_alili' && (
+                     <div className="mt-4 flex justify-end">
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedAya(ayah.aya);
+                                toggleAudio();
+                            }}
+                            className="p-2 text-stone-400 hover:text-primary transition-colors"
+                        >
+                            {selectedAya === ayah.aya && isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                        </button>
+                     </div>
+                 )}
+              </div>
+            ))}
+            
+            {/* Pagination for Custom Mode */}
+            {preferences.reading_mode === 'custom' && (
+                <div className="flex justify-between mt-8">
+                     <button 
+                        onClick={handlePrevious}
+                        className="flex items-center gap-2 px-4 py-2 bg-white border border-stone-200 rounded-lg hover:bg-stone-50"
+                     >
+                        <ChevronLeft className="w-4 h-4" />
+                        {lang === 'hr' ? 'Prethodno' : 'Previous'}
+                     </button>
+                     <button 
+                        onClick={handleNext}
+                        className="flex items-center gap-2 px-4 py-2 bg-white border border-stone-200 rounded-lg hover:bg-stone-50"
+                     >
+                        {lang === 'hr' ? 'Sljedeće' : 'Next'}
+                        <ChevronRight className="w-4 h-4" />
+                     </button>
+                </div>
+            )}
           </div>
-        ) : null}
-
-        {/* Hidden Audio Element */}
-        <audio
-          ref={audioRef}
-          onEnded={handleAudioEnded}
-        />
+        )}
       </div>
     </Layout>
   );
