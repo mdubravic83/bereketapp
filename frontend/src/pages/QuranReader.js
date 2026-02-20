@@ -169,7 +169,7 @@ export default function QuranReader({ user }) {
       if (preferences.reading_mode === 'ayah') {
         const response = await axios.get(
           `${API}/quran/ayah-translation/${selectedSura}/${selectedAya}`,
-          { params: { language: 'bosnian' }, withCredentials: true }
+          { params: { language: lang === 'hr' ? 'bosnian' : 'en' }, withCredentials: true }
         );
         setAyahData(response.data);
         setMultipleAyahs(null);
@@ -178,7 +178,7 @@ export default function QuranReader({ user }) {
         const response = await axios.get(
           `${API}/quran/ayahs/${selectedSura}`,
           { 
-            params: { start_ayah: selectedAya, count, language: 'bosnian' },
+            params: { start_ayah: selectedAya, count, language: lang === 'hr' ? 'bosnian' : 'en' },
             withCredentials: true 
           }
         );
