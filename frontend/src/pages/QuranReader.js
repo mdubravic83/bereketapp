@@ -5,7 +5,7 @@ import axios from 'axios';
 import { 
   Book, ChevronLeft, ChevronRight, Play, Pause, 
   Settings, Eye, EyeOff, BookOpen, Check, BookMarked,
-  Volume2, VolumeX, RotateCcw
+  Volume2, Headphones, Type
 } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -15,6 +15,12 @@ const READING_MODES = {
   ayah: { label_en: 'Single Ayah', label_hr: 'Jedan ajet' },
   custom: { label_en: 'Multiple Ayahs', label_hr: 'Više ajeta' },
   surah: { label_en: 'Full Surah', label_hr: 'Cijela sura' },
+};
+
+const FONT_STYLES = {
+  uthmani: { name: 'Uthmani (Medina)', className: 'font-uthmani' },
+  indopak: { name: 'IndoPak', className: 'font-indopak' },
+  simple: { name: 'Simple Arabic', className: 'font-arabic' },
 };
 
 export default function QuranReader({ user }) {
@@ -39,6 +45,7 @@ export default function QuranReader({ user }) {
     show_arabic: true,
     reading_mode: 'ayah',
     ayahs_per_view: 5,
+    arabic_font_style: 'uthmani',
   });
   const [showSettings, setShowSettings] = useState(false);
   
@@ -52,12 +59,14 @@ export default function QuranReader({ user }) {
   
   // Progress tracking
   const [surahProgress, setSurahProgress] = useState({ read_ayahs: [], memorized_ayahs: [] });
+  const [listenedToday, setListenedToday] = useState([]);
   const [markingProgress, setMarkingProgress] = useState(false);
 
   useEffect(() => {
     fetchSurahs();
     fetchReciters();
     fetchPreferences();
+    fetchListenedToday();
   }, []);
 
   useEffect(() => {
@@ -96,6 +105,15 @@ export default function QuranReader({ user }) {
     }
   };
 
+  const fetchListenedToday = async () => {
+    try {
+      const response = await axios.get(`${API}/quran/listened-today`, { withCredentials: true });
+      setListenedToday(response.data.listened_ayahs || []);
+    } catch (error) {
+      console.error('Error fetching listened:', error);
+    }
+  };
+
   const savePreferences = async (updates) => {
     try {
       await axios.post(`${API}/quran/preferences`, updates, { withCredentials: true });
@@ -111,7 +129,7 @@ export default function QuranReader({ user }) {
       if (preferences.reading_mode === 'ayah') {
         const response = await axios.get(
           `${API}/quran/ayah-translation/${selectedSura}/${selectedAya}`,
-          { params: { language: lang === 'hr' ? 'bosnian' : 'bosnian' }, withCredentials: true }
+          { params: { language: 'bosnian' }, withCredentials: true }
         );
         setAyahData(response.data);
         setMultipleAyahs(null);
@@ -147,6 +165,11 @@ export default function QuranReader({ user }) {
   };
 
   const fetchAudio = async (surah, ayah) => {
+    // Check if Aziz Alili selected - no audio API available
+    if (preferences.preferred_reciter === 'aziz_alili') {
+      return null;
+    }
+    
     setAudioLoading(true);
     try {
       const response = await axios.get(
@@ -154,8 +177,10 @@ export default function QuranReader({ user }) {
         { withCredentials: true }
       );
       setAudioUrl(response.data.audio_url);
+      return response.data.audio_url;
     } catch (error) {
       console.error('Error fetching audio:', error);
+      return null;
     } finally {
       setAudioLoading(false);
     }
@@ -167,10 +192,24 @@ export default function QuranReader({ user }) {
       setIsPlaying(false);
     } else {
       if (!audioUrl) {
-        await fetchAudio(selectedSura, selectedAya);
+        const url = await fetchAudio(selectedSura, selectedAya);
+        if (!url) return;
       }
       audioRef.current?.play();
       setIsPlaying(true);
+    }
+  };
+
+  const logListened = async () => {
+    try {
+      await axios.post(`${API}/quran/listened`, {
+        surah_number: selectedSura,
+        ayah_number: selectedAya,
+        reciter_id: preferences.preferred_reciter
+      }, { withCredentials: true });
+      fetchListenedToday();
+    } catch (error) {
+      console.error('Error logging listened:', error);
     }
   };
 
@@ -183,20 +222,29 @@ export default function QuranReader({ user }) {
     }
   }, [audioUrl]);
 
+  const handleAudioEnded = () => {
+    setIsPlaying(false);
+    logListened();
+    
+    // Auto-advance to next ayah in single ayah mode
+    if (preferences.reading_mode === 'ayah') {
+      handleNext();
+    }
+  };
+
   const handleNext = () => {
     const currentSurah = surahs.find(s => s.number === selectedSura);
     if (!currentSurah) return;
 
+    setAudioUrl(null);
+    setIsPlaying(false);
+
     if (preferences.reading_mode === 'ayah') {
       if (selectedAya < currentSurah.total_ayahs) {
         setSelectedAya(selectedAya + 1);
-        setAudioUrl(null);
-        setIsPlaying(false);
       } else if (selectedSura < 114) {
         setSelectedSura(selectedSura + 1);
         setSelectedAya(1);
-        setAudioUrl(null);
-        setIsPlaying(false);
       }
     } else if (preferences.reading_mode === 'custom') {
       const nextStart = selectedAya + preferences.ayahs_per_view;
@@ -215,17 +263,16 @@ export default function QuranReader({ user }) {
   };
 
   const handlePrevious = () => {
+    setAudioUrl(null);
+    setIsPlaying(false);
+
     if (preferences.reading_mode === 'ayah') {
       if (selectedAya > 1) {
         setSelectedAya(selectedAya - 1);
-        setAudioUrl(null);
-        setIsPlaying(false);
       } else if (selectedSura > 1) {
         const prevSurah = surahs.find(s => s.number === selectedSura - 1);
         setSelectedSura(selectedSura - 1);
         setSelectedAya(prevSurah?.total_ayahs || 1);
-        setAudioUrl(null);
-        setIsPlaying(false);
       }
     } else if (preferences.reading_mode === 'custom') {
       const prevStart = selectedAya - preferences.ayahs_per_view;
@@ -261,7 +308,12 @@ export default function QuranReader({ user }) {
     }
   };
 
+  const isAyahListened = (surah, ayah) => {
+    return listenedToday.some(l => l.surah === surah && l.ayah === ayah);
+  };
+
   const currentSurah = surahs.find(s => s.number === selectedSura);
+  const fontClass = FONT_STYLES[preferences.arabic_font_style]?.className || 'font-arabic';
 
   return (
     <Layout user={user}>
@@ -316,7 +368,7 @@ export default function QuranReader({ user }) {
                 </div>
               </div>
 
-              {/* Ayahs per view (for custom mode) */}
+              {/* Ayahs per view */}
               {preferences.reading_mode === 'custom' && (
                 <div>
                   <label className="block text-sm font-medium text-[#292524] mb-2">
@@ -368,9 +420,28 @@ export default function QuranReader({ user }) {
                 </div>
               </div>
 
-              {/* Reciter Selection */}
+              {/* Arabic Font Style */}
               <div>
-                <label className="block text-sm font-medium text-[#292524] mb-2">
+                <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
+                  <Type className="w-4 h-4" />
+                  {lang === 'hr' ? 'Stil pisanja' : 'Arabic Font Style'}
+                </label>
+                <select
+                  value={preferences.arabic_font_style}
+                  onChange={(e) => savePreferences({ arabic_font_style: e.target.value })}
+                  data-testid="font-style-select"
+                  className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
+                >
+                  {Object.entries(FONT_STYLES).map(([id, style]) => (
+                    <option key={id} value={id}>{style.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Reciter Selection */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
+                  <Headphones className="w-4 h-4" />
                   {lang === 'hr' ? 'Učač (Kari)' : 'Reciter (Qari)'}
                 </label>
                 <select
@@ -385,7 +456,7 @@ export default function QuranReader({ user }) {
                 >
                   {reciters.map(reciter => (
                     <option key={reciter.id} value={reciter.id}>
-                      {reciter.name} - {reciter.name_ar}
+                      {reciter.name} - {reciter.name_ar} {reciter.is_bosnian ? '(Bošnjački)' : ''}
                     </option>
                   ))}
                 </select>
@@ -433,41 +504,45 @@ export default function QuranReader({ user }) {
             )}
 
             {/* Audio Controls */}
-            <div className="flex gap-2">
-              <button
-                onClick={toggleAudio}
-                disabled={audioLoading}
-                data-testid="audio-toggle"
-                className={`p-3 rounded-lg transition-all ${
-                  isPlaying
-                    ? 'bg-primary text-white'
-                    : 'bg-stone-100 text-[#57534E] hover:bg-stone-200'
-                }`}
-              >
-                {audioLoading ? (
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
-                ) : isPlaying ? (
-                  <Pause className="w-5 h-5" />
-                ) : (
-                  <Play className="w-5 h-5" />
-                )}
-              </button>
-            </div>
+            {preferences.preferred_reciter !== 'aziz_alili' && (
+              <div className="flex gap-2">
+                <button
+                  onClick={toggleAudio}
+                  disabled={audioLoading}
+                  data-testid="audio-toggle"
+                  className={`p-3 rounded-lg transition-all ${
+                    isPlaying
+                      ? 'bg-primary text-white'
+                      : 'bg-stone-100 text-[#57534E] hover:bg-stone-200'
+                  }`}
+                >
+                  {audioLoading ? (
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
+                  ) : isPlaying ? (
+                    <Pause className="w-5 h-5" />
+                  ) : (
+                    <Play className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Progress indicator */}
-          {surahProgress && (
-            <div className="mt-4 flex items-center gap-4 text-sm text-[#57534E]">
-              <span className="flex items-center gap-1">
-                <BookOpen className="w-4 h-4 text-primary" />
-                {lang === 'hr' ? 'Pročitano:' : 'Read:'} {surahProgress.total_read || 0}
-              </span>
-              <span className="flex items-center gap-1">
-                <BookMarked className="w-4 h-4 text-accent" />
-                {lang === 'hr' ? 'Napamet:' : 'Memorized:'} {surahProgress.total_memorized || 0}
-              </span>
-            </div>
-          )}
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-[#57534E]">
+            <span className="flex items-center gap-1">
+              <BookOpen className="w-4 h-4 text-primary" />
+              {lang === 'hr' ? 'Pročitano:' : 'Read:'} {surahProgress.total_read || 0}
+            </span>
+            <span className="flex items-center gap-1">
+              <BookMarked className="w-4 h-4 text-accent" />
+              {lang === 'hr' ? 'Napamet:' : 'Memorized:'} {surahProgress.total_memorized || 0}
+            </span>
+            <span className="flex items-center gap-1">
+              <Headphones className="w-4 h-4 text-blue-500" />
+              {lang === 'hr' ? 'Preslušano danas:' : 'Listened today:'} {listenedToday.length}
+            </span>
+          </div>
         </div>
 
         {/* Content Display */}
@@ -490,12 +565,15 @@ export default function QuranReader({ user }) {
                 {surahProgress.memorized_ayahs?.includes(ayahData.aya) && (
                   <span className="ml-2 text-accent">★ {lang === 'hr' ? 'napamet' : 'memorized'}</span>
                 )}
+                {isAyahListened(selectedSura, ayahData.aya) && (
+                  <span className="ml-2 text-blue-500">🎧 {lang === 'hr' ? 'preslušano' : 'listened'}</span>
+                )}
               </p>
             </div>
 
             {preferences.show_arabic && ayahData.arabic_text && (
               <div className="bg-primary/5 rounded-xl p-6 text-center mb-6">
-                <p className="text-3xl font-arabic leading-loose text-[#292524]" dir="rtl">
+                <p className={`text-3xl ${fontClass} leading-loose text-[#292524]`} dir="rtl">
                   {ayahData.arabic_text}
                 </p>
               </div>
@@ -521,7 +599,7 @@ export default function QuranReader({ user }) {
                 className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg font-medium hover:bg-primary/20 transition-all disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
-                {lang === 'hr' ? 'Označi pročitano' : 'Mark as Read'}
+                {lang === 'hr' ? 'Pročitano' : 'Mark Read'}
               </button>
               <button
                 onClick={() => markAsRead(ayahData.aya, ayahData.aya, true)}
@@ -530,8 +608,14 @@ export default function QuranReader({ user }) {
                 className="flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent rounded-lg font-medium hover:bg-accent/20 transition-all disabled:opacity-50"
               >
                 <BookMarked className="w-4 h-4" />
-                {lang === 'hr' ? 'Označi napamet' : 'Mark as Memorized'}
+                {lang === 'hr' ? 'Napamet' : 'Memorized'}
               </button>
+              {isAyahListened(selectedSura, ayahData.aya) && (
+                <span className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-lg font-medium">
+                  <Headphones className="w-4 h-4" />
+                  {lang === 'hr' ? 'Proučeno' : 'Listened'}
+                </span>
+              )}
             </div>
 
             {/* Navigation */}
@@ -573,6 +657,7 @@ export default function QuranReader({ user }) {
                 const ayahNumber = multipleAyahs.start_ayah + index;
                 const isRead = surahProgress.read_ayahs?.includes(ayahNumber);
                 const isMemorized = surahProgress.memorized_ayahs?.includes(ayahNumber);
+                const isListened = isAyahListened(selectedSura, ayahNumber);
                 
                 return (
                   <div
@@ -580,6 +665,7 @@ export default function QuranReader({ user }) {
                     className={`rounded-xl p-4 border-l-4 transition-all ${
                       isMemorized ? 'border-accent bg-accent/5' :
                       isRead ? 'border-primary bg-primary/5' :
+                      isListened ? 'border-blue-400 bg-blue-50' :
                       'border-stone-200 bg-white hover:border-primary/50'
                     }`}
                   >
@@ -589,7 +675,7 @@ export default function QuranReader({ user }) {
                       </div>
                       <div className="flex-1">
                         {preferences.show_arabic && ayah.arabic_text && (
-                          <p className="text-xl font-arabic leading-loose text-[#292524] mb-2" dir="rtl">
+                          <p className={`text-xl ${fontClass} leading-loose text-[#292524] mb-2`} dir="rtl">
                             {ayah.arabic_text}
                           </p>
                         )}
@@ -614,7 +700,7 @@ export default function QuranReader({ user }) {
                 className="flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-lg font-medium hover:bg-primary/20 transition-all disabled:opacity-50"
               >
                 <Check className="w-4 h-4" />
-                {lang === 'hr' ? 'Označi sve pročitano' : 'Mark All as Read'}
+                {lang === 'hr' ? 'Označi sve pročitano' : 'Mark All Read'}
               </button>
               <button
                 onClick={() => markAsRead(multipleAyahs.start_ayah, multipleAyahs.end_ayah, true)}
@@ -654,16 +740,7 @@ export default function QuranReader({ user }) {
         {/* Hidden Audio Element */}
         <audio
           ref={audioRef}
-          onEnded={() => {
-            setIsPlaying(false);
-            // Auto-advance to next ayah
-            if (preferences.reading_mode === 'ayah') {
-              handleNext();
-              setTimeout(() => {
-                fetchAudio(selectedSura, selectedAya + 1);
-              }, 500);
-            }
-          }}
+          onEnded={handleAudioEnded}
         />
       </div>
     </Layout>
