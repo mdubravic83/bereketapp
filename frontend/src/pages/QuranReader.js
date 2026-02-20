@@ -710,16 +710,21 @@ export default function QuranReader({ user }) {
                     <Type className="w-4 h-4" />
                     {lang === 'hr' ? 'Stil pisanja' : 'Arabic Font Style'}
                   </label>
-                  <select
-                    value={preferences.arabic_font_style}
-                    onChange={(e) => savePreferences({ arabic_font_style: e.target.value })}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
-                    style={{ WebkitAppearance: 'menulist', color: '#292524' }}
-                  >
+                  <div className="grid grid-cols-2 gap-2">
                     {Object.entries(FONT_STYLES).map(([id, style]) => (
-                      <option key={id} value={id} style={{ color: '#292524' }}>{style.name}</option>
+                      <button
+                        key={id}
+                        onClick={() => savePreferences({ arabic_font_style: id })}
+                        className={`px-3 py-3 rounded-lg text-sm font-medium transition-all text-left ${
+                          preferences.arabic_font_style === id
+                            ? 'bg-primary text-white'
+                            : 'bg-stone-100 text-[#292524] hover:bg-stone-200'
+                        }`}
+                      >
+                        {style.name}
+                      </button>
                     ))}
-                  </select>
+                  </div>
                 </div>
 
                 {/* Reciter Selection */}
@@ -728,26 +733,40 @@ export default function QuranReader({ user }) {
                     <Headphones className="w-4 h-4" />
                     {lang === 'hr' ? 'Učač (Kari)' : 'Reciter (Qari)'}
                   </label>
-                  <select
-                    value={preferences.preferred_reciter}
-                    onChange={(e) => {
-                      savePreferences({ preferred_reciter: e.target.value });
-                      setAudioUrl(null);
-                      setIsPlaying(false);
-                    }}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
-                    style={{ WebkitAppearance: 'menulist', color: '#292524' }}
-                  >
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
                     {reciters.length === 0 ? (
-                      <option value="">{lang === 'hr' ? 'Učitavanje...' : 'Loading...'}</option>
+                      <div className="text-center py-4 text-[#57534E]">
+                        {lang === 'hr' ? 'Učitavanje...' : 'Loading...'}
+                      </div>
                     ) : (
                       reciters.map(reciter => (
-                        <option key={reciter.id} value={reciter.id} style={{ color: '#292524' }}>
-                          {reciter.name} {reciter.is_bosnian ? '(Bošnjački)' : ''}
-                        </option>
+                        <button
+                          key={reciter.id}
+                          onClick={() => {
+                            savePreferences({ preferred_reciter: reciter.id });
+                            setAudioUrl(null);
+                            setIsPlaying(false);
+                          }}
+                          className={`w-full px-4 py-3 rounded-lg text-sm font-medium transition-all text-left flex items-center justify-between ${
+                            preferences.preferred_reciter === reciter.id
+                              ? 'bg-primary text-white'
+                              : 'bg-stone-100 text-[#292524] hover:bg-stone-200'
+                          }`}
+                        >
+                          <span>{reciter.name}</span>
+                          {reciter.is_bosnian && (
+                            <span className={`text-xs px-2 py-0.5 rounded ${
+                              preferences.preferred_reciter === reciter.id 
+                                ? 'bg-white/20' 
+                                : 'bg-accent/20 text-accent'
+                            }`}>
+                              Bošnjački
+                            </span>
+                          )}
+                        </button>
                       ))
                     )}
-                  </select>
+                  </div>
                 </div>
               </div>
             </div>
