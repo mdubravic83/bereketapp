@@ -1531,6 +1531,9 @@ async def get_quran_preferences(authorization: Optional[str] = None, session_tok
         }
         await db.quran_preferences.insert_one(prefs)
     
+    if "_id" in prefs:
+        prefs.pop("_id")
+    
     return prefs
 
 @api_router.post("/quran/preferences")
