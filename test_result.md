@@ -122,7 +122,7 @@ backend:
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: false
           agent: "testing"
@@ -130,6 +130,9 @@ backend:
         - working: true
           agent: "main"
           comment: "Added manual pop of _id from preference responses."
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED WORKING: Comprehensive testing shows ObjectId serialization fix is successful. GET /api/quran/preferences returns 200 (was 520), POST /api/quran/preferences works correctly, GET /api/prayer-settings returns 200 (was 520), all preference updates persist correctly. No more MongoDB ObjectId serialization errors."
 
 frontend:
   - task: "Fix Backend URL configuration"
