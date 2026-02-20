@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Enhance Prayer and Quran modules"
+user_problem_statement: "Fix Quran Audio Loop, Arabic Text, and Translation Language"
 
 backend:
   - task: "Fix CORS and Backend URL for Registration"
@@ -130,9 +130,17 @@ backend:
         - working: true
           agent: "main"
           comment: "Added manual pop of _id from preference responses."
+  - task: "Support English Translation and Fix Croatian Fallback"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
         - working: true
-          agent: "testing"
-          comment: "VERIFIED WORKING: Comprehensive testing shows ObjectId serialization fix is successful. GET /api/quran/preferences returns 200 (was 520), POST /api/quran/preferences works correctly, GET /api/prayer-settings returns 200 (was 520), all preference updates persist correctly. No more MongoDB ObjectId serialization errors."
+          agent: "main"
+          comment: "Updated translation key logic to support 'en' and fallback 'hr' to 'bosnian_korkut'."
 
 frontend:
   - task: "Fix Backend URL configuration"
@@ -174,11 +182,33 @@ frontend:
     file: "frontend/src/pages/QuranReader.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
         - working: true
           agent: "main"
           comment: "Added continuous play, repeat/hifz mode, and fixed audio interruption error."
+  - task: "Fix Quran Arabic Text Display"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/QuranReader.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Updated to use ayah.arabic_text instead of ayah.text in multi-ayah view."
+  - task: "Fix Dynamic Language in Quran"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/QuranReader.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Passed correct language param to backend based on i18n.language."
 
 metadata:
   created_by: "main_agent"
@@ -187,13 +217,13 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Support English Translation and Fix Croatian Fallback"
+    - "Fix Quran Arabic Text Display"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Fixed critical 520 error in Quran preferences by handling MongoDB ObjectId serialization manually."
-    - agent: "testing"
-      message: "TESTING COMPLETE: ObjectId serialization fix verified successful. All Quran preferences endpoints working correctly (GET/POST), prayer settings endpoints working, no 520 errors. Fix is working as intended."
+      message: "Fixed Arabic text visibility in multi-view, improved audio loop stability, and added proper English translation support."
