@@ -123,9 +123,8 @@ class BereketAPITester:
             return False
             
         try:
-            # Use Authorization header with Bearer token as backup
-            headers = {"Authorization": f"Bearer {self.session_token}"}
-            response = self.session.get(f"{self.api_url}/auth/me", headers=headers, timeout=10)
+            # Use session cookies (registration should have set cookies)
+            response = self.session.get(f"{self.api_url}/auth/me", timeout=10)
             
             if response.status_code == 200:
                 user_data = response.json()
