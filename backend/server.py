@@ -1349,7 +1349,20 @@ async def get_prayer_settings(authorization: Optional[str] = None, session_token
             "default_country": "Bosnia and Herzegovina",
             "created_at": datetime.now(timezone.utc).isoformat()
         }
-        await db.prayer_settings.insert_one(settings)
+        await db.prayer_settings.insert_one(settings.copy())  # Insert a copy to avoid _id contamination
+        
+        # Return fresh copy without any MongoDB ObjectId
+        return {
+            "user_id": user.user_id,
+            "fajr_adjustment": 0,
+            "dhuhr_adjustment": 0,
+            "asr_adjustment": 0,
+            "maghrib_adjustment": 0,
+            "isha_adjustment": 0,
+            "default_city": "Sarajevo",
+            "default_country": "Bosnia and Herzegovina",
+            "created_at": settings["created_at"]
+        }
     
     return settings
 
