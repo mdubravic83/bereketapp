@@ -711,10 +711,11 @@ export default function QuranReader({ user }) {
                   <select
                     value={preferences.arabic_font_style}
                     onChange={(e) => savePreferences({ arabic_font_style: e.target.value })}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
+                    style={{ WebkitAppearance: 'menulist', color: '#292524' }}
                   >
                     {Object.entries(FONT_STYLES).map(([id, style]) => (
-                      <option key={id} value={id}>{style.name}</option>
+                      <option key={id} value={id} style={{ color: '#292524' }}>{style.name}</option>
                     ))}
                   </select>
                 </div>
@@ -732,13 +733,18 @@ export default function QuranReader({ user }) {
                       setAudioUrl(null);
                       setIsPlaying(false);
                     }}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
+                    style={{ WebkitAppearance: 'menulist', color: '#292524' }}
                   >
-                    {reciters.map(reciter => (
-                      <option key={reciter.id} value={reciter.id}>
-                        {reciter.name} - {reciter.name_ar} {reciter.is_bosnian ? '(Bošnjački)' : ''}
-                      </option>
-                    ))}
+                    {reciters.length === 0 ? (
+                      <option value="">{lang === 'hr' ? 'Učitavanje...' : 'Loading...'}</option>
+                    ) : (
+                      reciters.map(reciter => (
+                        <option key={reciter.id} value={reciter.id} style={{ color: '#292524' }}>
+                          {reciter.name} {reciter.is_bosnian ? '(Bošnjački)' : ''}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
               </div>
