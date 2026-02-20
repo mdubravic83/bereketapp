@@ -129,10 +129,13 @@ class BereketAPITester:
             return False
             
         try:
-            # Set the session_token cookie manually since secure cookies might not work in localhost testing
+            # Clear existing cookies and set the session_token cookie properly
+            self.session.cookies.clear()
             self.session.cookies.set('session_token', self.session_token, domain='localhost', path='/')
             
-            response = self.session.get(f"{self.api_url}/auth/me", timeout=10)
+            # Also try with Authorization header as backup
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            response = self.session.get(f"{self.api_url}/auth/me", headers=headers, timeout=10)
             
             if response.status_code == 200:
                 user_data = response.json()
