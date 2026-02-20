@@ -212,6 +212,81 @@ class QuranSurahInfo(BaseModel):
     total_ayahs: int
     revelation_place: str
 
+class UserPrayerSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    user_id: str
+    fajr_adjustment: int = 0
+    dhuhr_adjustment: int = 0
+    asr_adjustment: int = 0
+    maghrib_adjustment: int = 0
+    isha_adjustment: int = 0
+    default_city: str = "Sarajevo"
+    default_country: str = "Bosnia and Herzegovina"
+    created_at: datetime
+
+class PrayerSettingsUpdate(BaseModel):
+    fajr_adjustment: Optional[int] = None
+    dhuhr_adjustment: Optional[int] = None
+    asr_adjustment: Optional[int] = None
+    maghrib_adjustment: Optional[int] = None
+    isha_adjustment: Optional[int] = None
+    default_city: Optional[str] = None
+    default_country: Optional[str] = None
+
+class QuranReadingProgress(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    progress_id: str
+    user_id: str
+    surah_number: int
+    ayah_start: int
+    ayah_end: int
+    page_number: Optional[int] = None
+    is_read: bool = True
+    is_memorized: bool = False
+    date: str
+    created_at: datetime
+
+class QuranReadingLog(BaseModel):
+    surah_number: int
+    ayah_start: int
+    ayah_end: int
+    page_number: Optional[int] = None
+    is_memorized: bool = False
+
+class QuranUserPreferences(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    user_id: str
+    preferred_reciter: str = "ar.alafasy"
+    show_translation: bool = True
+    show_arabic: bool = True
+    reading_mode: str = "ayah"  # ayah, page, custom
+    ayahs_per_view: int = 1
+    last_surah: int = 1
+    last_ayah: int = 1
+    created_at: datetime
+
+class QuranPreferencesUpdate(BaseModel):
+    preferred_reciter: Optional[str] = None
+    show_translation: Optional[bool] = None
+    show_arabic: Optional[bool] = None
+    reading_mode: Optional[str] = None
+    ayahs_per_view: Optional[int] = None
+    last_surah: Optional[int] = None
+    last_ayah: Optional[int] = None
+
+QURAN_RECITERS = [
+    {"id": "ar.alafasy", "name": "Mishary Rashid Alafasy", "name_ar": "مشاري راشد العفاسي"},
+    {"id": "ar.abdulbasitmurattal", "name": "Abdul Basit (Murattal)", "name_ar": "عبد الباسط عبد الصمد"},
+    {"id": "ar.abdurrahmaansudais", "name": "Abdur-Rahman As-Sudais", "name_ar": "عبد الرحمن السديس"},
+    {"id": "ar.husary", "name": "Mahmoud Khalil Al-Husary", "name_ar": "محمود خليل الحصري"},
+    {"id": "ar.minshawi", "name": "Mohamed Siddiq Al-Minshawi", "name_ar": "محمد صديق المنشاوي"},
+    {"id": "ar.mahermuaiqly", "name": "Maher Al-Muaiqly", "name_ar": "ماهر المعيقلي"},
+    {"id": "ar.shaatree", "name": "Abu Bakr Ash-Shatri", "name_ar": "أبو بكر الشاطري"},
+    {"id": "ar.ahmedajamy", "name": "Ahmed Al-Ajamy", "name_ar": "أحمد العجمي"},
+    {"id": "ar.hudhaify", "name": "Ali Al-Hudhaify", "name_ar": "علي الحذيفي"},
+    {"id": "ar.saaboromeed", "name": "Saad Al-Ghamdi", "name_ar": "سعد الغامدي"},
+]
+
 async def get_current_user(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
     token = None
     if session_token:
