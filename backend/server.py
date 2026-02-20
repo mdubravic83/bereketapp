@@ -1507,6 +1507,9 @@ async def log_reading_progress(log: QuranReadingLog, authorization: Optional[str
     }
     await db.bereket_logs.insert_one(bereket_log)
     
+    # Remove MongoDB _id from response (not JSON serializable)
+    progress_doc.pop("_id", None)
+    
     return {"progress": progress_doc, "bereket_points_earned": base_points}
 
 @api_router.get("/quran/reading-progress")
