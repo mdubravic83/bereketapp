@@ -406,17 +406,182 @@ class BereketAppAPITester:
         
         return False
 
-    def test_prayer_times_city(self):
-        """Test fetching prayer times for a city"""
+    def test_quran_reading_progress(self):
+        """Test Quran Reading Progress API - POST /api/quran/reading-progress"""
+        if not self.session_token:
+            return False
+            
         try:
-            # Test with Sarajevo, Bosnia and Herzegovina
-            params = {
-                "city": "Sarajevo",
-                "country": "Bosnia and Herzegovina",
-                "method": 2
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            # Test marking ayah as read
+            reading_log = {
+                "surah_number": 1,
+                "ayah_start": 1,
+                "ayah_end": 1,
+                "is_memorized": False
             }
             
-            response = self.session.get(f"{self.api_url}/prayer-times/city", params=params, timeout=15)
+            response = self.session.post(
+                f"{self.api_url}/quran/reading-progress",
+                json=reading_log,
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                progress_data = response.json()
+                if 'progress_id' in progress_data and 'user_id' in progress_data:
+                    self.log_result("Mark Ayah as Read", True, f"Progress logged: {progress_data['progress_id']}")
+                    
+                    # Test marking ayah as memorized
+                    memorized_log = {
+                        "surah_number": 1,
+                        "ayah_start": 2,
+                        "ayah_end": 2,
+                        "is_memorized": True
+                    }
+                    
+                    memorized_response = self.session.post(
+                        f"{self.api_url}/quran/reading-progress",
+                        json=memorized_log,
+                        headers=headers,
+                        timeout=10
+                    )
+                    
+                    if memorized_response.status_code == 200:
+                        memorized_data = memorized_response.json()
+                        if memorized_data.get('is_memorized') is True:
+                            self.log_result("Mark Ayah as Memorized", True, f"Memorization logged: {memorized_data['progress_id']}")
+                            return True
+                        else:
+                            self.log_result("Mark Ayah as Memorized", False, error_msg="Memorization flag not set correctly")
+                    else:
+                        error_detail = memorized_response.json().get('detail', 'Unknown error') if memorized_response.content else f"Status {memorized_response.status_code}"
+                        self.log_result("Mark Ayah as Memorized", False, error_msg=f"Failed to log memorization: {error_detail}")
+                else:
+                    self.log_result("Mark Ayah as Read", False, error_msg="Invalid progress response structure")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Mark Ayah as Read", False, error_msg=f"Failed to log reading progress: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Reading Progress", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_quran_reading_progress_get(self):
+        """Test GET /api/quran/reading-progress/surah/{surah_number}"""
+        if not self.session_token:
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            surah_number = 1  # Al-Fatihah
+            
+            response = self.session.get(
+                f"{self.api_url}/quran/reading-progress/surah/{surah_number}",
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                progress_data = response.json()
+                if isinstance(progress_data, list):
+                    self.log_result("Get Surah Reading Progress", True, f"Retrieved {len(progress_data)} progress records for Surah {surah_number}")
+                    return True
+                else:
+                    self.log_result("Get Surah Reading Progress", False, error_msg="Invalid progress data structure")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Get Surah Reading Progress", False, error_msg=f"Failed to get surah progress: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Get Surah Reading Progress", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_quran_listened_api(self):
+        """Test Quran Listened API - POST /api/quran/listened"""
+        if not self.session_token:
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            # Test logging listened ayah
+            listened_log = {
+                "surah_number": 1,
+                "ayah_number": 1,
+                "reciter_id": "ar.alafasy"
+            }
+            
+            response = self.session.post(
+                f"{self.api_url}/quran/listened",
+                json=listened_log,
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                listened_data = response.json()
+                if 'message' in listened_data:
+                    self.log_result("Log Listened Ayah", True, f"Listened logged: {listened_data['message']}")
+                    return True
+                else:
+                    self.log_result("Log Listened Ayah", False, error_msg="Invalid listened response structure")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Log Listened Ayah", False, error_msg=f"Failed to log listened ayah: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Listened API", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_quran_listened_today(self):
+        """Test GET /api/quran/listened-today"""
+        if not self.session_token:
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            response = self.session.get(
+                f"{self.api_url}/quran/listened-today",
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                listened_data = response.json()
+                if 'count' in listened_data and 'listened_ayahs' in listened_data:
+                    self.log_result("Get Today's Listened Ayahs", True, f"Retrieved {listened_data['count']} listened ayahs for today")
+                    return True
+                else:
+                    self.log_result("Get Today's Listened Ayahs", False, error_msg="Invalid listened today response structure")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Get Today's Listened Ayahs", False, error_msg=f"Failed to get today's listened ayahs: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Get Today's Listened Ayahs", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_prayer_times_sarajevo(self):
+        """Test Prayer Times API - GET /api/prayer-times/city?city=Sarajevo&country=Bosnia"""
+        try:
+            params = {
+                "city": "Sarajevo",
+                "country": "Bosnia"
+            }
+            
+            response = self.session.get(
+                f"{self.api_url}/prayer-times/city",
+                params=params,
+                timeout=15
+            )
             
             if response.status_code == 200:
                 prayer_times = response.json()
@@ -425,18 +590,18 @@ class BereketAppAPITester:
                     timings = prayer_times['timings']
                     prayer_names = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
                     if all(prayer in timings for prayer in prayer_names):
-                        self.log_result("Prayer Times by City", True, f"Retrieved prayer times for {prayer_times['city']}")
+                        self.log_result("Prayer Times Sarajevo", True, f"Retrieved prayer times for {prayer_times['city']}, {prayer_times['country']}")
                         return True
                     else:
-                        self.log_result("Prayer Times by City", False, error_msg="Missing prayer timings in response")
+                        self.log_result("Prayer Times Sarajevo", False, error_msg="Missing prayer timings in response")
                 else:
-                    self.log_result("Prayer Times by City", False, error_msg="Missing required fields in prayer times")
+                    self.log_result("Prayer Times Sarajevo", False, error_msg="Missing required fields in prayer times")
             else:
                 error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
-                self.log_result("Prayer Times by City", False, error_msg=f"Failed to get prayer times: {error_detail}")
+                self.log_result("Prayer Times Sarajevo", False, error_msg=f"Failed to get prayer times: {error_detail}")
                 
         except Exception as e:
-            self.log_result("Prayer Times by City", False, error_msg=f"Request failed: {str(e)}")
+            self.log_result("Prayer Times Sarajevo", False, error_msg=f"Request failed: {str(e)}")
         
         return False
 
