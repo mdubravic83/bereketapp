@@ -12,6 +12,11 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import httpx
 import bcrypt
+from bson import ObjectId
+import pydantic
+
+# Global fix for ObjectId serialization
+pydantic.json.ENCODERS_BY_TYPE[ObjectId] = str
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
