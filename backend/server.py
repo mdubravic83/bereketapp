@@ -1425,6 +1425,84 @@ async def get_surah_audio(reciter_id: str, surah_number: int):
         logger.error(f"Error fetching surah audio: {e}")
         raise HTTPException(status_code=500, detail="Failed to fetch surah audio")
 
+# Quran Font Styles
+@api_router.get("/quran/font-styles")
+async def get_font_styles():
+    return QURAN_FONT_STYLES
+
+# Log listened ayah (audio recitation)
+class QuranListenedLog(BaseModel):
+    surah_number: int
+    ayah_number: int
+    reciter_id: str
+
+@api_router.post("/quran/listened")
+async def log_listened_ayah(log: QuranListenedLog, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    # Check if already listened today
+    existing = await db.quran_listened_logs.find_one({
+        "user_id": user.user_id,
+        "surah_number": log.surah_number,
+        "ayah_number": log.ayah_number,
+        "date": today
+    })
+    
+    if existing:
+        return {"message": "Already logged today", "bereket_points_earned": 0}
+    
+    # Log listened
+    log_id = f"listened_{uuid.uuid4().hex[:12]}"
+    listened_doc = {
+        "log_id": log_id,
+        "user_id": user.user_id,
+        "surah_number": log.surah_number,
+        "ayah_number": log.ayah_number,
+        "reciter_id": log.reciter_id,
+        "date": today,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.quran_listened_logs.insert_one(listened_doc)
+    
+    # Award bereket points (1 point per listened ayah, max 3 per day for listening)
+    today_listened_count = await db.quran_listened_logs.count_documents({
+        "user_id": user.user_id,
+        "date": today
+    })
+    
+    points_to_award = 1 if today_listened_count <= 3 else 0
+    
+    if points_to_award > 0:
+        bereket_log_id = f"bereket_log_{uuid.uuid4().hex[:12]}"
+        bereket_log = {
+            "log_id": bereket_log_id,
+            "user_id": user.user_id,
+            "activity_id": "quran_listening",
+            "date": today,
+            "points_earned": points_to_award,
+            "is_secret": False,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.bereket_logs.insert_one(bereket_log)
+    
+    return {"message": "Logged successfully", "bereket_points_earned": points_to_award}
+
+@api_router.get("/quran/listened-today")
+async def get_listened_today(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    listened = await db.quran_listened_logs.find(
+        {"user_id": user.user_id, "date": today},
+        {"_id": 0}
+    ).to_list(100)
+    
+    return {
+        "count": len(listened),
+        "listened_ayahs": [{"surah": l["surah_number"], "ayah": l["ayah_number"]} for l in listened]
+    }
+
 # Quran User Preferences
 @api_router.get("/quran/preferences")
 async def get_quran_preferences(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
