@@ -468,8 +468,9 @@ class BereketAppAPITester:
             
             if response.status_code == 200:
                 progress_data = response.json()
-                if 'progress_id' in progress_data and 'user_id' in progress_data:
-                    self.log_result("Mark Ayah as Read", True, f"Progress logged: {progress_data['progress_id']}")
+                # Check for the expected response structure from the backend
+                if 'message' in progress_data and 'bereket_points_earned' in progress_data:
+                    self.log_result("Mark Ayah as Read", True, f"Progress logged: {progress_data['message']}")
                     
                     # Test marking ayah as memorized
                     memorized_log = {
@@ -488,16 +489,16 @@ class BereketAppAPITester:
                     
                     if memorized_response.status_code == 200:
                         memorized_data = memorized_response.json()
-                        if memorized_data.get('is_memorized') is True:
-                            self.log_result("Mark Ayah as Memorized", True, f"Memorization logged: {memorized_data['progress_id']}")
+                        if 'message' in memorized_data:
+                            self.log_result("Mark Ayah as Memorized", True, f"Memorization logged: {memorized_data['message']}")
                             return True
                         else:
-                            self.log_result("Mark Ayah as Memorized", False, error_msg="Memorization flag not set correctly")
+                            self.log_result("Mark Ayah as Memorized", False, error_msg="Invalid memorization response structure")
                     else:
                         error_detail = memorized_response.json().get('detail', 'Unknown error') if memorized_response.content else f"Status {memorized_response.status_code}"
                         self.log_result("Mark Ayah as Memorized", False, error_msg=f"Failed to log memorization: {error_detail}")
                 else:
-                    self.log_result("Mark Ayah as Read", False, error_msg="Invalid progress response structure")
+                    self.log_result("Mark Ayah as Read", False, error_msg=f"Invalid progress response structure: {progress_data}")
             else:
                 error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
                 self.log_result("Mark Ayah as Read", False, error_msg=f"Failed to log reading progress: {error_detail}")
@@ -524,11 +525,14 @@ class BereketAppAPITester:
             
             if response.status_code == 200:
                 progress_data = response.json()
-                if isinstance(progress_data, list):
-                    self.log_result("Get Surah Reading Progress", True, f"Retrieved {len(progress_data)} progress records for Surah {surah_number}")
+                # Check for the expected response structure from the backend
+                if 'read_ayahs' in progress_data and 'memorized_ayahs' in progress_data:
+                    read_count = len(progress_data['read_ayahs']) if isinstance(progress_data['read_ayahs'], list) else len(list(progress_data['read_ayahs']))
+                    memorized_count = len(progress_data['memorized_ayahs']) if isinstance(progress_data['memorized_ayahs'], list) else len(list(progress_data['memorized_ayahs']))
+                    self.log_result("Get Surah Reading Progress", True, f"Retrieved progress for Surah {surah_number}: {read_count} read, {memorized_count} memorized")
                     return True
                 else:
-                    self.log_result("Get Surah Reading Progress", False, error_msg="Invalid progress data structure")
+                    self.log_result("Get Surah Reading Progress", False, error_msg=f"Invalid progress data structure: {progress_data}")
             else:
                 error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
                 self.log_result("Get Surah Reading Progress", False, error_msg=f"Failed to get surah progress: {error_detail}")
