@@ -273,6 +273,7 @@ class QuranPreferencesUpdate(BaseModel):
     ayahs_per_view: Optional[int] = None
     last_surah: Optional[int] = None
     last_ayah: Optional[int] = None
+    arabic_font_style: Optional[str] = None
 
 QURAN_RECITERS = [
     {"id": "ar.alafasy", "name": "Mishary Rashid Alafasy", "name_ar": "مشاري راشد العفاسي"},
@@ -285,6 +286,14 @@ QURAN_RECITERS = [
     {"id": "ar.ahmedajamy", "name": "Ahmed Al-Ajamy", "name_ar": "أحمد العجمي"},
     {"id": "ar.hudhaify", "name": "Ali Al-Hudhaify", "name_ar": "علي الحذيفي"},
     {"id": "ar.saaboromeed", "name": "Saad Al-Ghamdi", "name_ar": "سعد الغامدي"},
+    {"id": "aziz_alili", "name": "Aziz Alili", "name_ar": "عزيز عليلي", "is_bosnian": True},
+]
+
+QURAN_FONT_STYLES = [
+    {"id": "uthmani", "name": "Uthmani (Medina Mushaf)", "name_ar": "الخط العثماني"},
+    {"id": "indopak", "name": "IndoPak (Nastaliq)", "name_ar": "الخط الهندي"},
+    {"id": "simple", "name": "Simple Arabic", "name_ar": "الخط العربي البسيط"},
+    {"id": "tajweed", "name": "Tajweed (Color Coded)", "name_ar": "خط التجويد الملون"},
 ]
 
 async def get_current_user(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
