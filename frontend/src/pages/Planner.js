@@ -177,6 +177,62 @@ export default function Planner({ user }) {
     }
   };
 
+  const addPrayersToPlanner = async () => {
+    if (!prayerTimes) {
+      toast.error(lang === 'hr' ? 'Vaktija nije učitana' : 'Prayer times not loaded');
+      return;
+    }
+
+    const prayersToAdd = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    const prayerLabels = {
+      Fajr: { en: 'Fajr Prayer', hr: 'Sabah namaz' },
+      Dhuhr: { en: 'Dhuhr Prayer', hr: 'Podne namaz' },
+      Asr: { en: 'Asr Prayer', hr: 'Ikindija namaz' },
+      Maghrib: { en: 'Maghrib Prayer', hr: 'Akšam namaz' },
+      Isha: { en: 'Isha Prayer', hr: 'Jacija namaz' },
+    };
+
+    let addedCount = 0;
+    
+    for (const prayer of prayersToAdd) {
+      const timeKey = prayer.toLowerCase();
+      const prayerTime = prayerTimes[timeKey];
+      
+      if (!prayerTime) continue;
+      
+      // Create event for each prayer
+      const eventData = {
+        title: lang === 'hr' ? prayerLabels[prayer].hr : prayerLabels[prayer].en,
+        description: lang === 'hr' ? 'Dnevni namaz' : 'Daily prayer',
+        start_time: `${selectedDate}T${prayerTime}`,
+        end_time: `${selectedDate}T${prayerTime}`,
+        event_type: 'prayer',
+        is_recurring: false,
+        recurrence_rule: '',
+        reminder_minutes: 15,
+        bereket_activity_id: null
+      };
+
+      try {
+        await axios.post(`${API}/planner/events`, eventData, { withCredentials: true });
+        addedCount++;
+      } catch (error) {
+        console.error(`Error adding ${prayer}:`, error);
+      }
+    }
+
+    if (addedCount > 0) {
+      toast.success(
+        lang === 'hr' 
+          ? `${addedCount} namaza dodano u planer!` 
+          : `${addedCount} prayers added to planner!`
+      );
+      fetchEvents();
+    } else {
+      toast.error(lang === 'hr' ? 'Greška pri dodavanju namaza' : 'Error adding prayers');
+    }
+  };
+
   const saveEvent = async () => {
     if (!newEvent.title) {
       toast.error(lang === 'hr' ? 'Dodaj naslov' : 'Add a title');
