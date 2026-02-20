@@ -7,16 +7,10 @@ import time
 from datetime import datetime, timedelta
 
 class BereketAPITester:
-    def __init__(self, base_url=""):
-        # Since REACT_APP_BACKEND_URL is empty, we need to determine the correct URL
-        # First try relative path (empty base_url), then fallback to localhost
-        if not base_url:
-            # Try to get the backend URL from env, if empty use relative path
-            self.base_url = ""  # This will use relative paths through ingress
-            self.api_url = "/api"
-        else:
-            self.base_url = base_url
-            self.api_url = f"{self.base_url}/api"
+    def __init__(self, base_url="http://localhost:8001"):
+        # Use localhost for testing since we're running inside the container
+        self.base_url = "http://localhost:8001"
+        self.api_url = f"{self.base_url}/api"
         
         self.session = requests.Session()  # Use session to handle cookies
         self.session_token = None
