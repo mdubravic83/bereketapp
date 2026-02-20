@@ -58,23 +58,36 @@ Mobile-first (PWA) and web application to help practicing Muslims increase their
 
 ### New Features (February 2026)
 
-9. **Quran Reader (QuranEnc API)**
-   - Read Quran with Bosnian/Croatian translation (Besim Korkut)
-   - Arabic text display
-   - Surah selector (114 surahs)
-   - Ayah navigation (Previous/Next)
-   - Ayah view mode (single verse)
-   - Surah view mode (full chapter)
-   - API: quranenc.com
+9. **Prayer Times Integration with Prayers Module**
+   - Vaktija integrated into Prayers tracking page
+   - Individual time adjustments per prayer (+/- minutes)
+   - City/Country selection with Save button
+   - Adjusted times shown with original times
+   - Settings panel accessible via Settings button
+   - APIs: api.aladhan.com
 
-10. **Prayer Times (Aladhan API)**
-    - Daily prayer times display
-    - Popular cities: Sarajevo, Zagreb, Mostar, Tuzla, Rijeka, Split
-    - Custom city/country search
-    - Geolocation support
-    - Hijri date display
-    - Current prayer highlighting
-    - API: api.aladhan.com
+10. **Enhanced Quran Reader**
+    - **Reading Modes:**
+      - Single Ayah (one verse at a time)
+      - Multiple Ayahs (configurable: 3, 5, 10, 15, 20)
+      - Full Surah (entire chapter)
+    - **Display Options:**
+      - Toggle Arabic text on/off
+      - Toggle Translation on/off (Besim Korkut)
+    - **Audio Recitation:**
+      - 10+ Qaris (reciters) available
+      - Mishary Rashid Alafasy, Abdul Basit, As-Sudais, Al-Husary, etc.
+      - Play/Pause audio controls
+      - API: api.alquran.cloud
+    - **Progress Tracking:**
+      - Mark as Read (logs reading progress)
+      - Mark as Memorized (logs hifz progress)
+      - Per-surah progress display
+      - Bereket points integration (auto-awards)
+    - **Bereket Points:**
+      - 1 point per ayah read (max 5 per action)
+      - +3 bonus for memorization
+    - API: quranenc.com (translation)
 
 ---
 
