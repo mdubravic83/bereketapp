@@ -136,11 +136,14 @@ backend:
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: true
           agent: "main"
           comment: "Updated translation key logic to support 'en' and fallback 'hr' to 'bosnian_korkut'."
+        - working: true
+          agent: "testing"
+          comment: "VERIFIED: English (language=en) returns proper English translation. Croatian (language=hr) returns proper Bosnian/Croatian translation. Both language endpoints working correctly."
 
 frontend:
   - task: "Fix Backend URL configuration"
