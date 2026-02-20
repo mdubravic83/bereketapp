@@ -278,6 +278,43 @@ export default function PrayerTimes({ user }) {
           </button>
         </div>
 
+        {/* Date Navigator */}
+        <div className="flex items-center justify-center gap-4 bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-xl p-4 mb-6">
+          <button 
+            onClick={() => navigateDate(-1)} 
+            className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5 text-[#57534E]" />
+          </button>
+          
+          <div className="text-center flex-1">
+            <p className="text-lg font-semibold text-[#292524]">{formatDisplayDate(selectedDate)}</p>
+            <div className="flex items-center justify-center gap-2 mt-1">
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="text-sm text-primary bg-transparent cursor-pointer border-none"
+              />
+              {!isToday && (
+                <button
+                  onClick={goToToday}
+                  className="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full hover:bg-primary/20"
+                >
+                  {lang === 'hr' ? 'Danas' : 'Today'}
+                </button>
+              )}
+            </div>
+          </div>
+          
+          <button 
+            onClick={() => navigateDate(1)} 
+            className="p-2 hover:bg-stone-100 rounded-lg transition-colors"
+          >
+            <ChevronRight className="w-5 h-5 text-[#57534E]" />
+          </button>
+        </div>
+
         {/* Settings Panel */}
         {showSettings && (
           <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6">
