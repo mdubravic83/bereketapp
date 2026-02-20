@@ -77,6 +77,68 @@ export default function Planner({ user }) {
     }
   }, [selectedDate, viewMode]);
 
+  const fetchPrayerTimes = async () => {
+    try {
+      // Get user's prayer settings for city
+      const settingsRes = await axios.get(`${API}/prayertimes/settings`, { withCredentials: true });
+      const city = settingsRes.data?.city || 'Sarajevo';
+      const country = settingsRes.data?.country || 'Bosnia';
+      const adjustments = settingsRes.data?.adjustments || {};
+      
+      // Fetch prayer times for that city
+      const response = await axios.get(
+        `${API}/prayertimes/${encodeURIComponent(city)}/${encodeURIComponent(country)}`,
+        { withCredentials: true }
+      );
+      
+      if (response.data?.timings) {
+        // Apply adjustments
+        const timings = { ...response.data.timings };
+        Object.keys(adjustments).forEach(prayer => {
+          if (timings[prayer] && adjustments[prayer]) {
+            const [hours, minutes] = timings[prayer].split(':').map(Number);
+            const totalMinutes = hours * 60 + minutes + adjustments[prayer];
+            const newHours = Math.floor(totalMinutes / 60) % 24;
+            const newMinutes = totalMinutes % 60;
+            timings[prayer] = `${String(newHours).padStart(2, '0')}:${String(newMinutes).padStart(2, '0')}`;
+          }
+        });
+        setPrayerTimes(timings);
+      }
+    } catch (error) {
+      console.error('Error fetching prayer times:', error);
+    }
+  };
+
+  const fetchPrayerLog = async () => {
+    try {
+      const response = await axios.get(`${API}/prayers/today`, { withCredentials: true });
+      setPrayerLog(response.data);
+    } catch (error) {
+      console.error('Error fetching prayer log:', error);
+    }
+  };
+
+  const isPrayerCompleted = (prayerName) => {
+    return prayerLog?.completed_prayers?.includes(prayerName.toLowerCase());
+  };
+
+  const togglePrayer = async (prayerName) => {
+    try {
+      await axios.post(`${API}/prayers/toggle`, {
+        prayer: prayerName.toLowerCase()
+      }, { withCredentials: true });
+      toast.success(
+        isPrayerCompleted(prayerName) 
+          ? (lang === 'hr' ? `${prayerName} uklonjen` : `${prayerName} removed`)
+          : (lang === 'hr' ? `${prayerName} obavljen!` : `${prayerName} completed!`)
+      );
+      fetchPrayerLog();
+    } catch (error) {
+      console.error('Error toggling prayer:', error);
+    }
+  };
+
   const fetchEvents = async () => {
     try {
       let startDate = selectedDate;
