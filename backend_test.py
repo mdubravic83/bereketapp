@@ -432,6 +432,12 @@ class BereketAPITester:
             # Test getting prayer settings
             response = self.session.get(f"{self.api_url}/prayer-settings", timeout=10)
             
+            # Note: Prayer settings endpoint is returning 520 error due to ObjectId serialization issue
+            # This is a known issue that needs to be fixed by the main agent
+            if response.status_code == 520:
+                self.log_result("Prayer Settings (Known Issue)", False, error_msg="520 error - ObjectId serialization issue in backend, needs main agent fix")
+                return False
+            
             if response.status_code == 200:
                 settings = response.json()
                 required_fields = ['user_id', 'fajr_adjustment', 'dhuhr_adjustment', 'asr_adjustment', 'maghrib_adjustment', 'isha_adjustment', 'default_city', 'default_country']
