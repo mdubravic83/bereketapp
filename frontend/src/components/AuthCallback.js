@@ -15,15 +15,29 @@ export default function AuthCallback() {
     hasProcessed.current = true;
 
     const processSession = async () => {
+      // Check both hash and search for session_id
       const hash = location.hash;
-      const sessionIdMatch = hash.match(/session_id=([^&]+)/);
+      const search = location.search;
+      
+      let sessionId = null;
+      
+      // Try to find in hash
+      const hashMatch = hash.match(/session_id=([^&]+)/);
+      if (hashMatch) {
+        sessionId = hashMatch[1];
+      }
+      
+      // If not in hash, try search query
+      if (!sessionId) {
+        const searchParams = new URLSearchParams(search);
+        sessionId = searchParams.get('session_id');
+      }
 
-      if (!sessionIdMatch) {
+      if (!sessionId) {
+        console.error('No session_id found in URL');
         navigate('/login', { replace: true });
         return;
       }
-
-      const sessionId = sessionIdMatch[1];
 
       try {
         const response = await axios.post(
