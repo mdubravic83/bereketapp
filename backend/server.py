@@ -1142,6 +1142,102 @@ async def get_surah_translation(
         logger.error(f"Error fetching surah translation: {e}")
         raise HTTPException(status_code=500, detail="Failed to fetch surah translation")
 
+@api_router.get("/prayer-times/city")
+async def get_prayer_times_by_city(
+    city: str,
+    country: str,
+    method: int = 2
+):
+    today = datetime.now(timezone.utc).strftime("%d-%m-%Y")
+    
+    try:
+        async with httpx.AsyncClient() as http_client:
+            url = f"https://api.aladhan.com/v1/timingsByCity/{today}"
+            params = {
+                "city": city,
+                "country": country,
+                "method": method
+            }
+            response = await http_client.get(url, params=params, timeout=10.0)
+            response.raise_for_status()
+            
+            data = response.json()
+            
+            if data.get("code") != 200:
+                raise HTTPException(status_code=404, detail="Prayer times not found")
+            
+            prayer_data = data.get("data", {})
+            timings = prayer_data.get("timings", {})
+            date_info = prayer_data.get("date", {})
+            
+            result = {
+                "city": city,
+                "country": country,
+                "date": date_info.get("readable"),
+                "hijri_date": date_info.get("hijri", {}).get("date"),
+                "timings": {
+                    "fajr": timings.get("Fajr", "").split(" ")[0],
+                    "sunrise": timings.get("Sunrise", "").split(" ")[0],
+                    "dhuhr": timings.get("Dhuhr", "").split(" ")[0],
+                    "asr": timings.get("Asr", "").split(" ")[0],
+                    "maghrib": timings.get("Maghrib", "").split(" ")[0],
+                    "isha": timings.get("Isha", "").split(" ")[0],
+                }
+            }
+            
+            return result
+    except Exception as e:
+        logger.error(f"Error fetching prayer times: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch prayer times")
+
+@api_router.get("/prayer-times/coordinates")
+async def get_prayer_times_by_coordinates(
+    latitude: float,
+    longitude: float,
+    method: int = 2
+):
+    today = datetime.now(timezone.utc).strftime("%d-%m-%Y")
+    
+    try:
+        async with httpx.AsyncClient() as http_client:
+            url = f"https://api.aladhan.com/v1/timings/{today}"
+            params = {
+                "latitude": latitude,
+                "longitude": longitude,
+                "method": method
+            }
+            response = await http_client.get(url, params=params, timeout=10.0)
+            response.raise_for_status()
+            
+            data = response.json()
+            
+            if data.get("code") != 200:
+                raise HTTPException(status_code=404, detail="Prayer times not found")
+            
+            prayer_data = data.get("data", {})
+            timings = prayer_data.get("timings", {})
+            date_info = prayer_data.get("date", {})
+            
+            result = {
+                "latitude": latitude,
+                "longitude": longitude,
+                "date": date_info.get("readable"),
+                "hijri_date": date_info.get("hijri", {}).get("date"),
+                "timings": {
+                    "fajr": timings.get("Fajr", "").split(" ")[0],
+                    "sunrise": timings.get("Sunrise", "").split(" ")[0],
+                    "dhuhr": timings.get("Dhuhr", "").split(" ")[0],
+                    "asr": timings.get("Asr", "").split(" ")[0],
+                    "maghrib": timings.get("Maghrib", "").split(" ")[0],
+                    "isha": timings.get("Isha", "").split(" ")[0],
+                }
+            }
+            
+            return result
+    except Exception as e:
+        logger.error(f"Error fetching prayer times: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch prayer times")
+
 app.include_router(api_router)
 
 app.add_middleware(
