@@ -1183,7 +1183,12 @@ async def get_ayah_translation(
     aya_number: int,
     language: str = "bosnian"
 ):
-    translation_key = "bosnian_korkut" if language == "bosnian" else "croatian_korkut"
+    if language == "en":
+        translation_key = "english_saheeh"
+    elif language == "hr":
+        translation_key = "bosnian_korkut"  # Fallback for Croatian
+    else:
+        translation_key = "bosnian_korkut"
     
     try:
         async with httpx.AsyncClient() as http_client:
@@ -1213,7 +1218,12 @@ async def get_surah_translation(
     sura_number: int,
     language: str = "bosnian"
 ):
-    translation_key = "bosnian_korkut" if language == "bosnian" else "croatian_korkut"
+    if language == "en":
+        translation_key = "english_saheeh"
+    elif language == "hr":
+        translation_key = "bosnian_korkut"  # Fallback for Croatian
+    else:
+        translation_key = "bosnian_korkut"
     
     try:
         async with httpx.AsyncClient() as http_client:
@@ -1675,7 +1685,12 @@ async def get_multiple_ayahs(
     count: int = 10,
     language: str = "bosnian"
 ):
-    translation_key = "bosnian_korkut" if language == "bosnian" else "croatian_korkut"
+    if language == "en":
+        translation_key = "english_saheeh"
+    elif language == "hr":
+        translation_key = "bosnian_korkut"  # Fallback for Croatian
+    else:
+        translation_key = "bosnian_korkut"
     
     try:
         async with httpx.AsyncClient() as http_client:
