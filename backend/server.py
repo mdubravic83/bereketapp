@@ -1331,6 +1331,11 @@ async def get_prayer_times_by_coordinates(
         raise HTTPException(status_code=500, detail="Failed to fetch prayer times")
 
 # Prayer Settings Endpoints
+@api_router.get("/test-auth")
+async def test_auth_endpoint(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    return {"message": "Test successful", "user_id": user.user_id}
+
 @api_router.get("/prayer-settings")
 async def get_prayer_settings(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
     user = await get_current_user(authorization, session_token)
