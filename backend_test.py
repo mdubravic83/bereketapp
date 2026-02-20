@@ -811,6 +811,11 @@ class BereketAPITester:
         self.test_quran_surahs()
         self.test_quran_audio_api()
         
+        # Verify other prayer endpoints integrity
+        print("\n🔍 Verifying Prayer Endpoints Integrity...")
+        print("-" * 50)
+        self.test_prayer_endpoints_integrity()
+        
         # Cleanup
         self.test_logout()
         
