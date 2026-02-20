@@ -59,7 +59,7 @@
 ## agent_communication:
 ##     -agent: "main"  # or "testing" or "user"
 ##     -message: "Communication message between agents"
-
+##
 # Protocol Guidelines for Main agent
 #
 # 1. Update Test Result File Before Testing:
@@ -101,3 +101,59 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Registration fails (manual and Google)"
+
+backend:
+  - task: "Fix CORS and Backend URL for Registration"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Fixed CORS middleware position and verified manual registration API works."
+
+frontend:
+  - task: "Fix Backend URL configuration"
+    implemented: true
+    working: true
+    file: "frontend/.env"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Updated REACT_APP_BACKEND_URL to empty string to use relative path via ingress."
+  - task: "Improve Google Auth Callback"
+    implemented: true
+    working: true
+    file: "frontend/src/components/AuthCallback.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Added support for query parameters in session_id extraction."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Fix Backend URL configuration"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"
+      message: "Fixed registration issues by correcting backend URL in frontend .env and improving auth callback logic."
