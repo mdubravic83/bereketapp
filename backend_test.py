@@ -69,6 +69,11 @@ class BereketAPITester:
                 if 'user' in data and 'session_token' in data:
                     self.session_token = data['session_token']
                     self.user_data = data['user']
+                    
+                    # Debug: Print cookies received
+                    print(f"DEBUG: Cookies received: {response.cookies}")
+                    print(f"DEBUG: Session jar: {self.session.cookies}")
+                    
                     self.log_result("User Registration", True, f"User created with ID: {self.user_data.get('user_id')}")
                     return True
                 else:
