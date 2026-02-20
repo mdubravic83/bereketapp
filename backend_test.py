@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timedelta
 
 class BereketAPITester:
-    def __init__(self, base_url="https://blessing-tracker.preview.emergentagent.com"):
+    def __init__(self, base_url="https://barakah-app.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.session = requests.Session()  # Use session to handle cookies
