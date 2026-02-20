@@ -137,10 +137,20 @@ Mobile-first (PWA) and web application to help practicing Muslims increase their
 - GET `/api/quran/surahs-info`
 - GET `/api/quran/ayah-translation/{sura}/{aya}`
 - GET `/api/quran/surah-translation/{sura}`
+- GET `/api/quran/ayahs/{sura}?start_ayah=X&count=Y` (multiple ayahs)
+- GET `/api/quran/reciters` (list of Qaris)
+- GET `/api/quran/audio/{reciter_id}/{sura}/{aya}` (audio URL)
+- GET `/api/quran/preferences` (user reading preferences)
+- POST `/api/quran/preferences` (save preferences)
+- POST `/api/quran/reading-progress` (log read/memorized)
+- GET `/api/quran/reading-progress` (get all progress)
+- GET `/api/quran/reading-progress/surah/{sura}` (per-surah progress)
 
-### Prayer Times
+### Prayer Times & Settings
 - GET `/api/prayer-times/city?city=X&country=Y`
 - GET `/api/prayer-times/coordinates?latitude=X&longitude=Y`
+- GET `/api/prayer-settings` (user time adjustments)
+- POST `/api/prayer-settings` (update adjustments)
 
 ---
 
