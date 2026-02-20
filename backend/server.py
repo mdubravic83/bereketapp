@@ -991,6 +991,380 @@ async def get_today_reflection(authorization: Optional[str] = None, session_toke
     
     return BereketReflection(**reflection_doc)
 
+# ==================== CUSTOM ACTIVITIES ====================
+
+@api_router.get("/bereket/custom-activities")
+async def get_custom_activities(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    activities = await db.custom_activities.find({"user_id": user.user_id}, {"_id": 0}).to_list(100)
+    for a in activities:
+        if isinstance(a.get('created_at'), str):
+            a['created_at'] = datetime.fromisoformat(a['created_at'])
+    return activities
+
+@api_router.post("/bereket/custom-activities")
+async def create_custom_activity(activity: CustomActivityCreate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    activity_id = f"custom_{uuid.uuid4().hex[:12]}"
+    activity_doc = {
+        "activity_id": activity_id,
+        "user_id": user.user_id,
+        "name_en": activity.name_en,
+        "name_hr": activity.name_hr,
+        "description_en": activity.description_en,
+        "description_hr": activity.description_hr,
+        "category": "custom",
+        "base_points": activity.base_points,
+        "max_daily_points": activity.max_daily_points,
+        "icon": activity.icon,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.custom_activities.insert_one(activity_doc)
+    activity_doc['created_at'] = datetime.fromisoformat(activity_doc['created_at'])
+    return CustomActivity(**activity_doc)
+
+@api_router.delete("/bereket/custom-activities/{activity_id}")
+async def delete_custom_activity(activity_id: str, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    result = await db.custom_activities.delete_one({"activity_id": activity_id, "user_id": user.user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Activity not found")
+    return {"message": "Activity deleted"}
+
+# ==================== JOURNAL ====================
+
+@api_router.get("/journal/entries")
+async def get_journal_entries(limit: int = 30, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    entries = await db.journal_entries.find(
+        {"user_id": user.user_id}, 
+        {"_id": 0}
+    ).sort("date", -1).limit(limit).to_list(limit)
+    
+    for entry in entries:
+        if isinstance(entry.get('created_at'), str):
+            entry['created_at'] = datetime.fromisoformat(entry['created_at'])
+    return entries
+
+@api_router.get("/journal/entries/{date}")
+async def get_journal_entry_by_date(date: str, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    entry = await db.journal_entries.find_one({"user_id": user.user_id, "date": date}, {"_id": 0})
+    
+    if not entry:
+        return None
+    
+    if isinstance(entry.get('created_at'), str):
+        entry['created_at'] = datetime.fromisoformat(entry['created_at'])
+    return JournalEntry(**entry)
+
+@api_router.post("/journal/entries")
+async def create_journal_entry(entry: JournalEntryCreate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    # Check if entry exists for today - update it
+    existing = await db.journal_entries.find_one({"user_id": user.user_id, "date": today})
+    
+    if existing:
+        await db.journal_entries.update_one(
+            {"user_id": user.user_id, "date": today},
+            {"$set": {
+                "title": entry.title,
+                "content": entry.content,
+                "mood": entry.mood,
+                "tags": entry.tags,
+                "niyyah": entry.niyyah,
+                "shukr": entry.shukr
+            }}
+        )
+        updated = await db.journal_entries.find_one({"user_id": user.user_id, "date": today}, {"_id": 0})
+        if isinstance(updated.get('created_at'), str):
+            updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+        return JournalEntry(**updated)
+    
+    entry_id = f"journal_{uuid.uuid4().hex[:12]}"
+    entry_doc = {
+        "entry_id": entry_id,
+        "user_id": user.user_id,
+        "date": today,
+        "title": entry.title,
+        "content": entry.content,
+        "mood": entry.mood,
+        "tags": entry.tags,
+        "niyyah": entry.niyyah,
+        "shukr": entry.shukr,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.journal_entries.insert_one(entry_doc)
+    entry_doc['created_at'] = datetime.fromisoformat(entry_doc['created_at'])
+    return JournalEntry(**entry_doc)
+
+@api_router.delete("/journal/entries/{entry_id}")
+async def delete_journal_entry(entry_id: str, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    result = await db.journal_entries.delete_one({"entry_id": entry_id, "user_id": user.user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Entry not found")
+    return {"message": "Entry deleted"}
+
+# ==================== PLANNER ====================
+
+@api_router.get("/planner/events")
+async def get_planner_events(start_date: Optional[str] = None, end_date: Optional[str] = None, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    query = {"user_id": user.user_id}
+    if start_date:
+        query["start_time"] = {"$gte": start_date}
+    if end_date:
+        if "start_time" in query:
+            query["start_time"]["$lte"] = end_date + "T23:59:59"
+        else:
+            query["start_time"] = {"$lte": end_date + "T23:59:59"}
+    
+    events = await db.planner_events.find(query, {"_id": 0}).sort("start_time", 1).to_list(500)
+    
+    for event in events:
+        if isinstance(event.get('created_at'), str):
+            event['created_at'] = datetime.fromisoformat(event['created_at'])
+    return events
+
+@api_router.post("/planner/events")
+async def create_planner_event(event: PlannerEventCreate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    event_id = f"event_{uuid.uuid4().hex[:12]}"
+    event_doc = {
+        "event_id": event_id,
+        "user_id": user.user_id,
+        "title": event.title,
+        "description": event.description,
+        "start_time": event.start_time,
+        "end_time": event.end_time,
+        "event_type": event.event_type,
+        "is_recurring": event.is_recurring,
+        "recurrence_rule": event.recurrence_rule,
+        "reminder_minutes": event.reminder_minutes,
+        "bereket_activity_id": event.bereket_activity_id,
+        "completed": False,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.planner_events.insert_one(event_doc)
+    event_doc['created_at'] = datetime.fromisoformat(event_doc['created_at'])
+    return PlannerEvent(**event_doc)
+
+@api_router.put("/planner/events/{event_id}")
+async def update_planner_event(event_id: str, event: PlannerEventCreate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    result = await db.planner_events.update_one(
+        {"event_id": event_id, "user_id": user.user_id},
+        {"$set": {
+            "title": event.title,
+            "description": event.description,
+            "start_time": event.start_time,
+            "end_time": event.end_time,
+            "event_type": event.event_type,
+            "is_recurring": event.is_recurring,
+            "recurrence_rule": event.recurrence_rule,
+            "reminder_minutes": event.reminder_minutes,
+            "bereket_activity_id": event.bereket_activity_id
+        }}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    updated = await db.planner_events.find_one({"event_id": event_id}, {"_id": 0})
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    return PlannerEvent(**updated)
+
+@api_router.put("/planner/events/{event_id}/complete")
+async def complete_planner_event(event_id: str, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    
+    event = await db.planner_events.find_one({"event_id": event_id, "user_id": user.user_id})
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    new_completed = not event.get("completed", False)
+    await db.planner_events.update_one(
+        {"event_id": event_id},
+        {"$set": {"completed": new_completed}}
+    )
+    
+    # If linked to bereket activity and completed, log it
+    if new_completed and event.get("bereket_activity_id"):
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        # Check if custom activity
+        custom_activity = await db.custom_activities.find_one({"activity_id": event["bereket_activity_id"], "user_id": user.user_id})
+        if custom_activity:
+            log_id = f"bereket_log_{uuid.uuid4().hex[:12]}"
+            bereket_log = {
+                "log_id": log_id,
+                "user_id": user.user_id,
+                "activity_id": event["bereket_activity_id"],
+                "date": today,
+                "points_earned": custom_activity.get("base_points", 1),
+                "is_secret": False,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.bereket_logs.insert_one(bereket_log)
+    
+    return {"message": "Event updated", "completed": new_completed}
+
+@api_router.delete("/planner/events/{event_id}")
+async def delete_planner_event(event_id: str, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(authorization, session_token)
+    result = await db.planner_events.delete_one({"event_id": event_id, "user_id": user.user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return {"message": "Event deleted"}
+
+# ==================== iCAL EXPORT ====================
+
+@api_router.get("/planner/export/ical")
+async def export_ical(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    from fastapi.responses import Response
+    
+    user = await get_current_user(authorization, session_token)
+    events = await db.planner_events.find({"user_id": user.user_id}, {"_id": 0}).to_list(1000)
+    
+    # Generate iCal content
+    ical_lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Bereket App//Barakah Planner//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Bereket Planner"
+    ]
+    
+    for event in events:
+        event_start = event.get("start_time", "").replace("-", "").replace(":", "").replace(" ", "T")
+        if "T" not in event_start:
+            event_start += "T000000"
+        event_start = event_start[:15] + "Z" if len(event_start) > 8 else event_start
+        
+        event_end = event.get("end_time", "")
+        if event_end:
+            event_end = event_end.replace("-", "").replace(":", "").replace(" ", "T")
+            if "T" not in event_end:
+                event_end += "T235959"
+            event_end = event_end[:15] + "Z"
+        else:
+            event_end = event_start
+        
+        ical_lines.extend([
+            "BEGIN:VEVENT",
+            f"UID:{event.get('event_id')}@bereketapp.com",
+            f"DTSTAMP:{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+            f"DTSTART:{event_start}",
+            f"DTEND:{event_end}",
+            f"SUMMARY:{event.get('title', '')}",
+            f"DESCRIPTION:{event.get('description', '')}",
+            f"CATEGORIES:{event.get('event_type', 'general').upper()}",
+            f"STATUS:{'COMPLETED' if event.get('completed') else 'CONFIRMED'}"
+        ])
+        
+        if event.get("recurrence_rule"):
+            ical_lines.append(f"RRULE:{event['recurrence_rule']}")
+        
+        if event.get("reminder_minutes"):
+            ical_lines.extend([
+                "BEGIN:VALARM",
+                "ACTION:DISPLAY",
+                f"TRIGGER:-PT{event['reminder_minutes']}M",
+                f"DESCRIPTION:Reminder: {event.get('title', '')}",
+                "END:VALARM"
+            ])
+        
+        ical_lines.append("END:VEVENT")
+    
+    ical_lines.append("END:VCALENDAR")
+    
+    ical_content = "\r\n".join(ical_lines)
+    
+    return Response(
+        content=ical_content,
+        media_type="text/calendar",
+        headers={
+            "Content-Disposition": "attachment; filename=bereket-planner.ics"
+        }
+    )
+
+# ==================== DAILY SUMMARY (for Dashboard sync) ====================
+
+@api_router.get("/bereket/daily-summary")
+async def get_daily_summary(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
+    """Get comprehensive daily summary including all bereket points from all sources"""
+    user = await get_current_user(authorization, session_token)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    
+    # Get all bereket logs for today (includes manual logs and auto logs from quran/prayer)
+    all_logs = await db.bereket_logs.find({"user_id": user.user_id, "date": today}, {"_id": 0}).to_list(1000)
+    
+    # Calculate totals
+    total_points = sum(log.get("points_earned", 0) for log in all_logs)
+    
+    # Categorize activities
+    activities_by_source = {}
+    for log in all_logs:
+        activity_id = log.get("activity_id", "unknown")
+        if activity_id not in activities_by_source:
+            activities_by_source[activity_id] = {"count": 0, "points": 0}
+        activities_by_source[activity_id]["count"] += 1
+        activities_by_source[activity_id]["points"] += log.get("points_earned", 0)
+    
+    # Get quran stats
+    quran_listened = await db.quran_listened.find({"user_id": user.user_id, "date": today}, {"_id": 0}).to_list(1000)
+    quran_read_progress = await db.quran_reading_progress.find_one({"user_id": user.user_id}, {"_id": 0})
+    
+    # Get prayer stats from vaktija
+    prayer_log = await db.prayer_logs.find_one({"user_id": user.user_id, "date": today}, {"_id": 0})
+    prayers_completed = len(prayer_log.get("completed_prayers", [])) if prayer_log else 0
+    
+    # Get dhikr count
+    dhikr = await db.dhikr_logs.find_one({"user_id": user.user_id, "date": today}, {"_id": 0})
+    dhikr_count = dhikr.get("count", 0) if dhikr else 0
+    
+    # Calculate level
+    level_info = get_bereket_level(total_points)
+    
+    return {
+        "date": today,
+        "total_points": total_points,
+        "level": level_info["level"],
+        "level_emoji": level_info["emoji"],
+        "activities_summary": activities_by_source,
+        "quran": {
+            "listened_today": len(quran_listened),
+            "total_read": len(quran_read_progress.get("read_ayahs", [])) if quran_read_progress else 0,
+            "total_memorized": len(quran_read_progress.get("memorized_ayahs", [])) if quran_read_progress else 0
+        },
+        "prayers_completed": prayers_completed,
+        "dhikr_count": dhikr_count,
+        "activities_logged": len(all_logs)
+    }
+
+def get_bereket_level(points: int) -> dict:
+    if points >= 36:
+        return {"level": "Day of Spiritual Breakthrough", "emoji": "✨"}
+    elif points >= 21:
+        return {"level": "Day of Barakah", "emoji": "🌟"}
+    elif points >= 11:
+        return {"level": "Day of Growth", "emoji": "🌱"}
+    elif points >= 5:
+        return {"level": "Day of Awareness", "emoji": "👁️"}
+    else:
+        return {"level": "Starting the Journey", "emoji": "🌾"}
+
 QURAN_SURAHS = [
     {"number": 1, "name": "Al-Fatihah", "name_ar": "الفاتحة", "juz": 1},
     {"number": 2, "name": "Al-Baqarah", "name_ar": "البقرة", "juz": 1},
