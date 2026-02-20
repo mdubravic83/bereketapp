@@ -173,11 +173,7 @@ class BereketAppAPITester:
             return False
             
         try:
-            # Clear existing cookies and set the session_token cookie properly
-            self.session.cookies.clear()
-            self.session.cookies.set('session_token', self.session_token, domain='localhost', path='/')
-            
-            # Also try with Authorization header as backup
+            # Use Authorization header since cookies are already set from login
             headers = {'Authorization': f'Bearer {self.session_token}'}
             response = self.session.get(f"{self.api_url}/auth/me", headers=headers, timeout=10)
             
