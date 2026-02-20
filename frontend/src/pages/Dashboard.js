@@ -119,8 +119,56 @@ export default function Dashboard({ user }) {
           </div>
 
           <div className="md:col-span-4 space-y-6">
+            {/* Bereket Daily Summary Card */}
+            <div className="bg-gradient-to-br from-accent/10 to-primary/10 backdrop-blur-sm border border-accent/20 rounded-2xl p-6 shadow-card">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-accent/20 rounded-xl flex items-center justify-center">
+                    <Gem className="w-6 h-6 text-accent" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-heading font-semibold text-[#292524]">
+                      {lang === 'hr' ? 'Bereket Danas' : "Today's Barakah"}
+                    </h3>
+                    <p className="text-sm text-[#57534E]">
+                      {dailySummary?.level ? (
+                        lang === 'hr' 
+                          ? dailySummary.level
+                              .replace('Day of Spiritual Breakthrough', 'Dan duhovnog proboja')
+                              .replace('Day of Barakah', 'Dan bereketa')
+                              .replace('Day of Growth', 'Dan rasta')
+                              .replace('Day of Awareness', 'Dan svjesnosti')
+                              .replace('Starting the Journey', 'Početak puta')
+                          : dailySummary.level
+                      ) : (lang === 'hr' ? 'Početak puta' : 'Starting the Journey')}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-4xl mb-1">{dailySummary?.level_emoji || '🌾'}</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-5xl font-heading font-bold text-accent">
+                    {dailySummary?.total_points || 0}
+                  </div>
+                  <p className="text-sm text-[#57534E] mt-1">
+                    {lang === 'hr' ? 'ukupno bodova' : 'total points'}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="mt-4 pt-4 border-t border-accent/20">
+                <p className="text-sm text-[#57534E] text-center">
+                  {dailySummary?.activities_logged || 0} {lang === 'hr' ? 'aktivnosti zabilježeno' : 'activities logged'}
+                </p>
+              </div>
+            </div>
+
             {/* Today's Quran Progress Card */}
-            <div className="bg-gradient-to-br from-primary/5 to-accent/5 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
+            <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
                   <BookOpen className="w-5 h-5 text-primary" />
@@ -131,7 +179,7 @@ export default function Dashboard({ user }) {
               </div>
               
               <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 bg-white/60 rounded-xl">
+                <div className="flex items-center justify-between p-3 bg-stone-50 rounded-xl">
                   <div className="flex items-center gap-2">
                     <BookMarked className="w-4 h-4 text-primary" />
                     <span className="text-sm text-[#57534E]">
@@ -139,11 +187,11 @@ export default function Dashboard({ user }) {
                     </span>
                   </div>
                   <span className="font-bold text-primary">
-                    {quranStats?.stats?.total_ayahs_read || 0} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                    {dailySummary?.quran?.total_read || 0} {lang === 'hr' ? 'ajeta' : 'ayahs'}
                   </span>
                 </div>
                 
-                <div className="flex items-center justify-between p-3 bg-white/60 rounded-xl">
+                <div className="flex items-center justify-between p-3 bg-stone-50 rounded-xl">
                   <div className="flex items-center gap-2">
                     <Headphones className="w-4 h-4 text-blue-500" />
                     <span className="text-sm text-[#57534E]">
@@ -151,11 +199,11 @@ export default function Dashboard({ user }) {
                     </span>
                   </div>
                   <span className="font-bold text-blue-500">
-                    {listenedToday.length} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                    {dailySummary?.quran?.listened_today || 0} {lang === 'hr' ? 'ajeta' : 'ayahs'}
                   </span>
                 </div>
                 
-                <div className="flex items-center justify-between p-3 bg-white/60 rounded-xl">
+                <div className="flex items-center justify-between p-3 bg-stone-50 rounded-xl">
                   <div className="flex items-center gap-2">
                     <Heart className="w-4 h-4 text-accent" />
                     <span className="text-sm text-[#57534E]">
@@ -163,29 +211,9 @@ export default function Dashboard({ user }) {
                     </span>
                   </div>
                   <span className="font-bold text-accent">
-                    {quranStats?.stats?.total_memorized || 0} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                    {dailySummary?.quran?.total_memorized || 0} {lang === 'hr' ? 'ajeta' : 'ayahs'}
                   </span>
                 </div>
-              </div>
-            </div>
-
-            {/* Bereket Points Card */}
-            <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center">
-                  <Gem className="w-5 h-5 text-accent" />
-                </div>
-                <h3 className="text-lg font-heading font-semibold text-[#292524]">
-                  {lang === 'hr' ? 'Bereket Bodovi' : 'Barakah Points'}
-                </h3>
-              </div>
-              <div className="text-center">
-                <div className="text-4xl font-heading font-bold text-accent mb-2">
-                  {bereketStats?.total_points || 0}
-                </div>
-                <p className="text-sm text-[#57534E]">
-                  {lang === 'hr' ? 'bodova danas' : 'points today'}
-                </p>
               </div>
             </div>
 
@@ -203,7 +231,7 @@ export default function Dashboard({ user }) {
                   className="text-4xl font-heading font-bold text-primary mb-2"
                   data-testid="dhikr-count-display"
                 >
-                  {dhikrCount?.count || 0}
+                  {dailySummary?.dhikr_count || dhikrCount?.count || 0}
                 </div>
                 <p className="text-sm text-[#57534E]">{t('today')}</p>
               </div>
@@ -212,7 +240,7 @@ export default function Dashboard({ user }) {
             <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-accent" />
+                  <TrendingUp className="w-5 h-5 text-accent" />
                 </div>
                 <h3 className="text-lg font-heading font-semibold text-[#292524]">
                   {lang === 'hr' ? 'Brzi pregled' : 'Quick Stats'}
@@ -222,19 +250,25 @@ export default function Dashboard({ user }) {
                 <div className="flex justify-between">
                   <span className="text-[#57534E]">{t('prayers')}</span>
                   <span className="font-medium text-[#292524]">
-                    {completedPrayers}/5
+                    {dailySummary?.prayers_completed || completedPrayers}/5
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#57534E]">{t('dhikr')}</span>
                   <span className="font-medium text-[#292524]">
-                    {dhikrCount?.count || 0}
+                    {dailySummary?.dhikr_count || dhikrCount?.count || 0}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#57534E]">{lang === 'hr' ? 'Kuran' : 'Quran'}</span>
                   <span className="font-medium text-[#292524]">
-                    {(quranStats?.stats?.total_ayahs_read || 0) + listenedToday.length} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                    {(dailySummary?.quran?.total_read || 0) + (dailySummary?.quran?.listened_today || 0)} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#57534E]">{lang === 'hr' ? 'Bereket' : 'Barakah'}</span>
+                  <span className="font-medium text-accent">
+                    {dailySummary?.total_points || 0} {lang === 'hr' ? 'bodova' : 'pts'}
                   </span>
                 </div>
               </div>
