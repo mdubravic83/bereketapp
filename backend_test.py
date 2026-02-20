@@ -1286,7 +1286,7 @@ class BereketAppAPITester:
         }
 
 def main():
-    tester = QuranAudioAPITester()
+    tester = BereketAppAPITester()
     success = tester.run_all_tests()
     
     # Save detailed results
