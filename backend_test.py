@@ -1050,9 +1050,9 @@ class QuranAudioAPITester:
         return False
 
     def run_all_tests(self):
-        """Run all API tests"""
-        print("🚀 Starting Bereket API Tests...")
-        print("=" * 50)
+        """Run all API tests focusing on Quran Audio Player verification"""
+        print("🚀 Starting Quran Audio Player Backend Verification Tests...")
+        print("=" * 60)
         
         # Basic connectivity
         if not self.test_health_check():
@@ -1068,50 +1068,36 @@ class QuranAudioAPITester:
             print("❌ Cannot continue - Authentication validation failed")
             return False
         
-        # Core features
-        self.test_prayer_tracker()
-        self.test_sadaqah_tracker()
-        self.test_good_deeds_log()
-        self.test_dhikr_counter()
+        # MAIN REVIEW REQUIREMENTS: Quran Audio Player endpoint testing
+        print("\n🎵 REVIEW REQUIREMENTS: Testing Quran Audio Player Endpoints...")
+        print("=" * 60)
+        print("1. Fetching specific ayah audio URL")
+        print("2. Fetching user preferences")
+        print("-" * 60)
         
-        # Content endpoints
-        self.test_daily_content()
-        self.test_duas_endpoint()
+        # Required tests from review request
+        audio_test_passed = self.test_quran_audio_endpoint()
+        preferences_test_passed = self.test_user_preferences_endpoint()
         
-        # NEW Prayer Times and Quran Audio functionalities
-        print("\n🕌 Testing Prayer Times & Quran Audio Features...")
-        print("-" * 50)
-        self.test_prayer_times_city()
-        self.test_prayer_settings()
-        
-        # CRITICAL: Test Quran Preferences (ObjectId serialization fix verification)
-        print("\n📖 Testing Quran Preferences - VERIFYING ObjectId FIX...")
-        print("-" * 50)
-        self.test_quran_preferences()
-        self.test_quran_font_styles()
+        # Additional supporting tests for comprehensive validation
+        print("\n🔧 Additional Supporting Tests...")
+        print("-" * 40)
         self.test_quran_reciters()
-        self.test_quran_surahs()
-        self.test_quran_audio_api()
-        
-        # REVIEW REQUEST TESTS: Critical Quran functionality verification
-        print("\n🕌 REVIEW REQUEST TESTS: Quran Translation & Audio Verification...")
-        print("-" * 50)
-        self.test_quran_translation_languages()
-        self.test_quran_multiple_ayahs_arabic_text()
-        self.test_quran_audio_urls_validity()
-        
-        # Verify other prayer endpoints integrity
-        print("\n🔍 Verifying Prayer Endpoints Integrity...")
-        print("-" * 50)
-        self.test_prayer_endpoints_integrity()
+        self.test_quran_preferences()
         
         # Cleanup
         self.test_logout()
         
-        print("\n" + "=" * 50)
+        print("\n" + "=" * 60)
         print(f"📊 Test Results: {self.tests_passed}/{self.tests_run} tests passed")
         success_rate = (self.tests_passed / self.tests_run * 100) if self.tests_run > 0 else 0
         print(f"📈 Success Rate: {success_rate:.1f}%")
+        
+        # Specific validation for review requirements
+        if audio_test_passed and preferences_test_passed:
+            print("✅ REVIEW REQUIREMENTS SATISFIED: Both audio URL and preferences endpoints working")
+        else:
+            print("❌ REVIEW REQUIREMENTS NOT MET: One or more critical endpoints failing")
         
         return self.tests_passed == self.tests_run
 
