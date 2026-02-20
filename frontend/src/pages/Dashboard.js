@@ -125,6 +125,76 @@ export default function Dashboard({ user }) {
           </div>
 
           <div className="md:col-span-4 space-y-6">
+            {/* Today's Quran Progress Card */}
+            <div className="bg-gradient-to-br from-primary/5 to-accent/5 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-primary" />
+                </div>
+                <h3 className="text-lg font-heading font-semibold text-[#292524]">
+                  {lang === 'hr' ? 'Kuran Danas' : "Today's Quran"}
+                </h3>
+              </div>
+              
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-white/60 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <BookMarked className="w-4 h-4 text-primary" />
+                    <span className="text-sm text-[#57534E]">
+                      {lang === 'hr' ? 'Pročitano' : 'Read'}
+                    </span>
+                  </div>
+                  <span className="font-bold text-primary">
+                    {quranStats?.stats?.total_ayahs_read || 0} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                  </span>
+                </div>
+                
+                <div className="flex items-center justify-between p-3 bg-white/60 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <Headphones className="w-4 h-4 text-blue-500" />
+                    <span className="text-sm text-[#57534E]">
+                      {lang === 'hr' ? 'Preslušano' : 'Listened'}
+                    </span>
+                  </div>
+                  <span className="font-bold text-blue-500">
+                    {listenedToday.length} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                  </span>
+                </div>
+                
+                <div className="flex items-center justify-between p-3 bg-white/60 rounded-xl">
+                  <div className="flex items-center gap-2">
+                    <Heart className="w-4 h-4 text-accent" />
+                    <span className="text-sm text-[#57534E]">
+                      {lang === 'hr' ? 'Naučeno' : 'Memorized'}
+                    </span>
+                  </div>
+                  <span className="font-bold text-accent">
+                    {quranStats?.stats?.total_memorized || 0} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bereket Points Card */}
+            <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center">
+                  <Gem className="w-5 h-5 text-accent" />
+                </div>
+                <h3 className="text-lg font-heading font-semibold text-[#292524]">
+                  {lang === 'hr' ? 'Bereket Bodovi' : 'Barakah Points'}
+                </h3>
+              </div>
+              <div className="text-center">
+                <div className="text-4xl font-heading font-bold text-accent mb-2">
+                  {bereketStats?.total_points || 0}
+                </div>
+                <p className="text-sm text-[#57534E]">
+                  {lang === 'hr' ? 'bodova danas' : 'points today'}
+                </p>
+              </div>
+            </div>
+
             <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center">
@@ -151,7 +221,7 @@ export default function Dashboard({ user }) {
                   <Calendar className="w-5 h-5 text-accent" />
                 </div>
                 <h3 className="text-lg font-heading font-semibold text-[#292524]">
-                  Quick Stats
+                  {lang === 'hr' ? 'Brzi pregled' : 'Quick Stats'}
                 </h3>
               </div>
               <div className="space-y-2 text-sm">
@@ -165,6 +235,12 @@ export default function Dashboard({ user }) {
                   <span className="text-[#57534E]">{t('dhikr')}</span>
                   <span className="font-medium text-[#292524]">
                     {dhikrCount?.count || 0}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#57534E]">{lang === 'hr' ? 'Kuran' : 'Quran'}</span>
+                  <span className="font-medium text-[#292524]">
+                    {(quranStats?.stats?.total_ayahs_read || 0) + listenedToday.length} {lang === 'hr' ? 'ajeta' : 'ayahs'}
                   </span>
                 </div>
               </div>
