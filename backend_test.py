@@ -650,11 +650,9 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
-        headers = {"Authorization": f"Bearer {self.session_token}"}
-            
         try:
             # Test getting Quran preferences (this was causing 520 error)
-            response = self.session.get(f"{self.api_url}/quran/preferences", headers=headers, timeout=10)
+            response = self.session.get(f"{self.api_url}/quran/preferences", timeout=10)
             
             if response.status_code == 200:
                 preferences = response.json()
@@ -677,7 +675,6 @@ class BereketAPITester:
                     update_response = self.session.post(
                         f"{self.api_url}/quran/preferences",
                         json=update_data,
-                        headers=headers,
                         timeout=10
                     )
                     
@@ -690,7 +687,7 @@ class BereketAPITester:
                             self.log_result("Update Quran Preferences", True, "Preferences updated successfully")
                             
                             # Test getting updated preferences to ensure persistence
-                            verify_response = self.session.get(f"{self.api_url}/quran/preferences", headers=headers, timeout=10)
+                            verify_response = self.session.get(f"{self.api_url}/quran/preferences", timeout=10)
                             if verify_response.status_code == 200:
                                 verified_prefs = verify_response.json()
                                 if (verified_prefs.get('preferred_reciter') == "ar.abdulbasitmurattal" and
