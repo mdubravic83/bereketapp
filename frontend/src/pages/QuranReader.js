@@ -2,10 +2,12 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import axios from 'axios';
+import { toast } from 'sonner';
 import { 
   Book, ChevronLeft, ChevronRight, Play, Pause, 
   Settings, Eye, EyeOff, BookOpen, Check, BookMarked,
-  Volume2, Headphones, Type, Repeat, Repeat1, Infinity as InfinityIcon
+  Volume2, Headphones, Type, Repeat, Repeat1, Infinity as InfinityIcon,
+  CheckCircle
 } from 'lucide-react';
 
 // AlQuran.cloud CDN base URL for faster audio loading
