@@ -331,16 +331,21 @@ export default function QuranReader({ user }) {
     }
   };
 
-  // Fixed toggleAudio to accept target ayah directly
+  // Fixed toggleAudio to accept target ayah directly and track playing ayah
   const toggleAudio = async (targetSura = selectedSura, targetAya = selectedAya) => {
-    if (isPlaying && targetSura === selectedSura && targetAya === selectedAya) {
+    if (isPlaying && currentPlayingAyah?.surah === targetSura && currentPlayingAyah?.ayah === targetAya) {
       setIsPlaying(false);
+      setCurrentPlayingAyah(null);
     } else {
       const url = await fetchAudio(targetSura, targetAya);
       if (url) {
         setAudioUrl(url);
         setIsPlaying(true);
         setCurrentRepeat(0);
+        setCurrentPlayingAyah({ surah: targetSura, ayah: targetAya });
+        
+        // Scroll to the ayah being played
+        setTimeout(() => scrollToAyah(targetAya), 100);
       }
     }
   };
