@@ -1,8 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import axios from 'axios';
-import { Clock, MapPin, Sun, Sunrise, Moon, CloudSun, Sunset, Settings, Plus, Minus } from 'lucide-react';
+import { 
+  Clock, MapPin, Sun, Sunrise, Moon, CloudSun, Sunset, 
+  Settings, Plus, Minus, Check, CheckCircle2 
+} from 'lucide-react';
+import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -49,15 +53,18 @@ export default function PrayerTimes({ user }) {
   const [city, setCity] = useState('Sarajevo');
   const [country, setCountry] = useState('Bosnia and Herzegovina');
   const [prayerData, setPrayerData] = useState(null);
+  const [prayersStatus, setPrayersStatus] = useState(null);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [updating, setUpdating] = useState(null);
 
   const lang = i18n.language;
 
   useEffect(() => {
     fetchSettings();
+    fetchPrayersStatus();
   }, []);
 
   useEffect(() => {
@@ -82,12 +89,23 @@ export default function PrayerTimes({ user }) {
     }
   };
 
+  const fetchPrayersStatus = async () => {
+    try {
+      const response = await axios.get(`${API}/prayers/today`, { withCredentials: true });
+      setPrayersStatus(response.data);
+    } catch (error) {
+      console.error('Error fetching prayer status:', error);
+    }
+  };
+
   const updateSettings = async (updates) => {
     try {
       const response = await axios.post(`${API}/prayer-settings`, updates, { withCredentials: true });
       setSettings(response.data);
+      toast.success(lang === 'hr' ? 'Postavke spremljene' : 'Settings saved');
     } catch (error) {
       console.error('Error updating settings:', error);
+      toast.error(lang === 'hr' ? 'Greška pri spremanju' : 'Error saving settings');
     }
   };
 
@@ -148,11 +166,6 @@ export default function PrayerTimes({ user }) {
     setCountry(selectedCountry);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    fetchPrayerTimes();
-  };
-
   const adjustTime = (timeStr, minutes) => {
     if (!timeStr) return '--:--';
     const [hours, mins] = timeStr.split(':').map(Number);
@@ -183,6 +196,30 @@ export default function PrayerTimes({ user }) {
     return 'isha';
   };
 
+  const togglePrayer = async (prayerName) => {
+    if (prayerName === 'sunrise') return; // Sunrise is not a prayer to mark
+    setUpdating(prayerName);
+    try {
+      const response = await axios.post(
+        `${API}/prayers/update`,
+        { 
+          prayer_name: prayerName, 
+          completed: !prayersStatus?.[prayerName] 
+        },
+        { withCredentials: true }
+      );
+      setPrayersStatus(response.data);
+      if (!prayersStatus?.[prayerName]) {
+        toast.success(lang === 'hr' ? 'Namaz obavljen!' : 'Prayer completed!');
+      }
+    } catch (error) {
+      console.error('Error updating prayer:', error);
+      toast.error(lang === 'hr' ? 'Greška pri ažuriranju' : 'Error updating prayer');
+    } finally {
+      setUpdating(null);
+    }
+  };
+
   const currentPrayer = getCurrentPrayer();
   const prayerOrder = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -202,7 +239,6 @@ export default function PrayerTimes({ user }) {
           </div>
           <button
             onClick={() => setShowSettings(!showSettings)}
-            data-testid="prayer-times-settings"
             className="p-3 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-all"
           >
             <Settings className="w-5 h-5 text-[#57534E]" />
@@ -227,7 +263,6 @@ export default function PrayerTimes({ user }) {
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  data-testid="settings-city-input"
                   className="flex-1 px-4 py-2 bg-white border border-stone-200 rounded-lg"
                   placeholder={lang === 'hr' ? 'Grad' : 'City'}
                 />
@@ -235,7 +270,6 @@ export default function PrayerTimes({ user }) {
                   type="text"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  data-testid="settings-country-input"
                   className="flex-1 px-4 py-2 bg-white border border-stone-200 rounded-lg"
                   placeholder={lang === 'hr' ? 'Država' : 'Country'}
                 />
@@ -244,7 +278,6 @@ export default function PrayerTimes({ user }) {
                     updateSettings({ default_city: city, default_country: country });
                     fetchPrayerTimes();
                   }}
-                  data-testid="save-location"
                   className="px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-all"
                 >
                   {lang === 'hr' ? 'Spremi' : 'Save'}
@@ -268,7 +301,6 @@ export default function PrayerTimes({ user }) {
                       <div className="flex items-center justify-center gap-2">
                         <button
                           onClick={() => updateSettings({ [adjustmentKey]: (settings?.[adjustmentKey] || 0) - 1 })}
-                          data-testid={`decrease-${prayer}`}
                           className="w-8 h-8 bg-white border border-stone-200 rounded-full flex items-center justify-center hover:bg-stone-100 transition-all"
                         >
                           <Minus className="w-4 h-4" />
@@ -278,7 +310,6 @@ export default function PrayerTimes({ user }) {
                         </span>
                         <button
                           onClick={() => updateSettings({ [adjustmentKey]: (settings?.[adjustmentKey] || 0) + 1 })}
-                          data-testid={`increase-${prayer}`}
                           className="w-8 h-8 bg-white border border-stone-200 rounded-full flex items-center justify-center hover:bg-stone-100 transition-all"
                         >
                           <Plus className="w-4 h-4" />
@@ -304,7 +335,6 @@ export default function PrayerTimes({ user }) {
               <button
                 key={`${loc.city}-${loc.country}`}
                 onClick={() => handleCitySelect(loc.city, loc.country)}
-                data-testid={`city-${loc.city.toLowerCase()}`}
                 className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                   city === loc.city && country === loc.country
                     ? 'bg-primary text-white'
@@ -318,7 +348,6 @@ export default function PrayerTimes({ user }) {
 
           <button
             onClick={fetchByGeolocation}
-            data-testid="use-geolocation"
             className="flex items-center gap-2 px-4 py-2 bg-accent/10 text-accent rounded-lg font-medium hover:bg-accent/20 transition-all"
           >
             <MapPin className="w-4 h-4" />
@@ -349,11 +378,12 @@ export default function PrayerTimes({ user }) {
             </div>
 
             {/* Prayer Times Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {prayerOrder.map((prayer) => {
                 const Icon = PRAYER_ICONS[prayer] || Clock;
                 const isCurrentPrayer = prayer === currentPrayer;
                 const isSunrise = prayer === 'sunrise';
+                const isCompleted = prayersStatus?.[prayer];
                 const rawTime = prayerData.timings?.[prayer];
                 const adjustmentKey = `${prayer}_adjustment`;
                 const adjustment = settings?.[adjustmentKey] || 0;
@@ -362,47 +392,74 @@ export default function PrayerTimes({ user }) {
                 return (
                   <div
                     key={prayer}
-                    data-testid={`prayer-time-${prayer}`}
-                    className={`relative p-4 rounded-xl transition-all ${
+                    className={`relative p-4 rounded-xl transition-all border ${
                       isCurrentPrayer
-                        ? 'bg-primary text-white shadow-lg scale-105'
+                        ? 'bg-primary text-white shadow-lg border-primary scale-[1.02]'
+                        : isCompleted
+                        ? 'bg-green-50 border-green-200'
                         : isSunrise
-                        ? 'bg-amber-50 border border-amber-200'
-                        : 'bg-stone-50 hover:bg-stone-100'
+                        ? 'bg-amber-50 border-amber-200'
+                        : 'bg-stone-50 border-stone-100 hover:bg-stone-100'
                     }`}
                   >
                     {isCurrentPrayer && (
                       <div className="absolute -top-2 -right-2 w-4 h-4 bg-accent rounded-full animate-pulse"></div>
                     )}
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-lg ${
-                        isCurrentPrayer ? 'bg-white/20' : 
-                        isSunrise ? 'bg-amber-100' : 'bg-primary/10'
-                      }`}>
-                        <Icon className={`w-5 h-5 ${
-                          isCurrentPrayer ? 'text-white' : 
-                          isSunrise ? 'text-amber-600' : 'text-primary'
-                        }`} />
-                      </div>
-                      <div>
-                        <p className={`text-sm font-medium ${
-                          isCurrentPrayer ? 'text-white/80' : 
-                          isSunrise ? 'text-amber-700' : 'text-[#57534E]'
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`p-2 rounded-lg ${
+                          isCurrentPrayer ? 'bg-white/20' : 
+                          isCompleted ? 'bg-green-100' :
+                          isSunrise ? 'bg-amber-100' : 'bg-primary/10'
                         }`}>
-                          {PRAYER_NAMES[lang]?.[prayer] || prayer}
-                        </p>
-                        <p className={`text-xl font-bold ${
-                          isCurrentPrayer ? 'text-white' : 
-                          isSunrise ? 'text-amber-800' : 'text-[#292524]'
-                        }`}>
-                          {displayTime}
-                        </p>
-                        {!isSunrise && adjustment !== 0 && (
-                          <p className="text-xs text-[#A8A29E]">
-                            ({lang === 'hr' ? 'služb.' : 'official'}: {rawTime})
+                          <Icon className={`w-5 h-5 ${
+                            isCurrentPrayer ? 'text-white' : 
+                            isCompleted ? 'text-green-600' :
+                            isSunrise ? 'text-amber-600' : 'text-primary'
+                          }`} />
+                        </div>
+                        <div>
+                          <p className={`text-sm font-medium ${
+                            isCurrentPrayer ? 'text-white/80' : 
+                            isCompleted ? 'text-green-700' :
+                            isSunrise ? 'text-amber-700' : 'text-[#57534E]'
+                          }`}>
+                            {PRAYER_NAMES[lang]?.[prayer] || prayer}
                           </p>
-                        )}
+                          <p className={`text-xl font-bold ${
+                            isCurrentPrayer ? 'text-white' : 
+                            isCompleted ? 'text-green-800' :
+                            isSunrise ? 'text-amber-800' : 'text-[#292524]'
+                          }`}>
+                            {displayTime}
+                          </p>
+                        </div>
                       </div>
+
+                      {/* Completion Toggle */}
+                      {!isSunrise && (
+                        <button
+                          onClick={() => togglePrayer(prayer)}
+                          disabled={updating === prayer}
+                          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-95 ${
+                            isCurrentPrayer
+                                ? 'bg-white/20 hover:bg-white/30 text-white'
+                                : isCompleted
+                                ? 'bg-green-100 hover:bg-green-200 text-green-600'
+                                : 'bg-white border border-stone-200 hover:bg-stone-50 text-stone-400'
+                          } ${updating === prayer ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          title={isCompleted ? (lang === 'hr' ? 'Označi kao neobavljeno' : 'Mark as incomplete') : (lang === 'hr' ? 'Označi kao obavljeno' : 'Mark as completed')}
+                        >
+                          {updating === prayer ? (
+                            <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
+                          ) : isCompleted ? (
+                            <CheckCircle2 className="w-6 h-6" />
+                          ) : (
+                            <Check className="w-5 h-5" />
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
