@@ -97,6 +97,7 @@ Mobile-first (PWA) and web application to help practicing Muslims increase their
 - `users`: user_id, email, name, password_hash, picture, language_preference, created_at
 - `user_sessions`: session_token, user_id, expires_at, created_at
 - `prayers`: prayer_id, user_id, date, fajr, dhuhr, asr, maghrib, isha
+- `prayer_settings`: user_id, fajr_adjustment, dhuhr_adjustment, asr_adjustment, maghrib_adjustment, isha_adjustment, default_city, default_country
 - `sadaqah`: sadaqah_id, user_id, amount, description, date
 - `good_deeds`: deed_id, user_id, title, description, date
 - `dhikr_counts`: dhikr_id, user_id, count, date
@@ -105,6 +106,8 @@ Mobile-first (PWA) and web application to help practicing Muslims increase their
 - `quran_juz_progress`: progress_id, user_id, juz_number, completed, completion_date
 - `quran_surah_progress`: progress_id, user_id, surah_number, surah_name, reading_completed, memorization_status, notes
 - `quran_daily_log`: log_id, user_id, date, pages_read, time_spent
+- `quran_preferences`: user_id, preferred_reciter, show_translation, show_arabic, reading_mode, ayahs_per_view, last_surah, last_ayah
+- `quran_reading_progress`: progress_id, user_id, surah_number, ayah_start, ayah_end, is_read, is_memorized, date
 
 ---
 
