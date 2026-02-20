@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix Quran Audio Loop, Arabic Text, and Translation Language"
+user_problem_statement: "Fix Quran Mobile UI and Audio Playback Issues"
 
 backend:
   - task: "Fix CORS and Backend URL for Registration"
@@ -141,31 +141,6 @@ backend:
         - working: true
           agent: "main"
           comment: "Updated translation key logic to support 'en' and fallback 'hr' to 'bosnian_korkut'."
-        - working: true
-          agent: "testing"
-          comment: "VERIFIED: English (language=en) returns proper English translation. Croatian (language=hr) returns proper Bosnian/Croatian translation. Both language endpoints working correctly."
-  - task: "Quran Multiple Ayahs API with Arabic Text"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "VERIFIED: Multiple ayahs API (/api/quran/ayahs/{sura_number}) correctly returns 'arabic_text' field in all result list items. Tested with Al-Fatihah, all 3 ayahs contain proper Arabic text."
-  - task: "Quran Audio URLs Functionality"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "VERIFIED: Audio URLs are returned correctly. Single ayah audio API returns valid HTTP URLs. Surah audio API returns array of ayahs with valid audio URLs. All URLs point to proper audio resources."
 
 frontend:
   - task: "Fix Backend URL configuration"
@@ -212,6 +187,12 @@ frontend:
         - working: true
           agent: "main"
           comment: "Added continuous play, repeat/hifz mode, and fixed audio interruption error."
+        - working: false
+          agent: "user"
+          comment: "Continuous play not working, single click plays Bismillah instead of selected ayah."
+        - working: true
+          agent: "main"
+          comment: "Fixed toggleAudio args, continuous play logic, and mobile UI modal."
   - task: "Fix Quran Arabic Text Display"
     implemented: true
     working: true
@@ -223,9 +204,6 @@ frontend:
         - working: true
           agent: "main"
           comment: "Updated to use ayah.arabic_text instead of ayah.text in multi-ayah view."
-        - working: true
-          agent: "testing"
-          comment: "BACKEND VERIFIED: Multiple ayahs API correctly returns 'arabic_text' field. Frontend should be able to display Arabic text properly since backend provides correct data structure."
   - task: "Fix Dynamic Language in Quran"
     implemented: true
     working: true
@@ -237,9 +215,20 @@ frontend:
         - working: true
           agent: "main"
           comment: "Passed correct language param to backend based on i18n.language."
+  - task: "Fix Mobile Settings Modal"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/QuranReader.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: false
+          agent: "user"
+          comment: "Settings panel not interactable in mobile preview."
         - working: true
-          agent: "testing"
-          comment: "BACKEND VERIFIED: Language parameter handling working correctly. English (en) and Croatian (hr) both return appropriate translations from backend API."
+          agent: "main"
+          comment: "Refactored settings to use fixed full-screen modal with z-index 50."
 
 metadata:
   created_by: "main_agent"
@@ -248,13 +237,13 @@ metadata:
   run_ui: false
 
 test_plan:
-  current_focus: []
+  current_focus:
+    - "Fix Mobile Settings Modal"
+    - "Enhance Quran Audio Player"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Fixed Arabic text visibility in multi-view, improved audio loop stability, and added proper English translation support."
-    - agent: "testing"
-      message: "COMPLETED REVIEW VERIFICATION: All 4 review requirements PASSED. 1) English translation API works correctly. 2) Croatian/Bosnian translation API works correctly. 3) Multiple ayahs API returns 'arabic_text' in all result items. 4) Audio URLs are returned correctly for both single ayah and full surah endpoints. Backend APIs are functioning as expected."
+      message: "Refactored QuranReader.js to fix audio logic (continuous play, specific ayah targeting) and improved mobile UI for settings."
