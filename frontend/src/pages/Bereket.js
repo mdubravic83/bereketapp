@@ -2,19 +2,44 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import axios from 'axios';
-import { Sparkles as SparklesIcon, TrendingUp, Plus, Check, Award } from 'lucide-react';
+import { toast } from 'sonner';
+import { Sparkles as SparklesIcon, TrendingUp, Plus, Check, Award, Trash2, Star, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+const ACTIVITY_ICONS = [
+  { id: 'star', icon: '⭐', label: 'Star' },
+  { id: 'heart', icon: '❤️', label: 'Heart' },
+  { id: 'pray', icon: '🤲', label: 'Dua' },
+  { id: 'book', icon: '📖', label: 'Book' },
+  { id: 'moon', icon: '🌙', label: 'Moon' },
+  { id: 'sun', icon: '☀️', label: 'Sun' },
+  { id: 'plant', icon: '🌱', label: 'Plant' },
+  { id: 'gift', icon: '🎁', label: 'Gift' },
+  { id: 'handshake', icon: '🤝', label: 'Help' },
+  { id: 'family', icon: '👨‍👩‍👧', label: 'Family' },
+];
+
 export default function Bereket({ user }) {
   const { t, i18n } = useTranslation();
   const [activities, setActivities] = useState([]);
+  const [customActivities, setCustomActivities] = useState([]);
   const [todayData, setTodayData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState(null);
   const [isSecret, setIsSecret] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newActivity, setNewActivity] = useState({
+    name_en: '',
+    name_hr: '',
+    description_en: '',
+    description_hr: '',
+    base_points: 1,
+    max_daily_points: null,
+    icon: 'star'
+  });
 
   useEffect(() => {
     fetchData();
@@ -22,11 +47,13 @@ export default function Bereket({ user }) {
 
   const fetchData = async () => {
     try {
-      const [activitiesRes, todayRes] = await Promise.all([
+      const [activitiesRes, customRes, todayRes] = await Promise.all([
         axios.get(`${API}/bereket/activities`, { withCredentials: true }),
+        axios.get(`${API}/bereket/custom-activities`, { withCredentials: true }),
         axios.get(`${API}/bereket/today`, { withCredentials: true }),
       ]);
       setActivities(activitiesRes.data);
+      setCustomActivities(customRes.data || []);
       setTodayData(todayRes.data);
     } catch (error) {
       console.error('Error fetching bereket data:', error);
@@ -47,12 +74,51 @@ export default function Bereket({ user }) {
       );
       setIsSecret(false);
       setSelectedActivity(null);
+      toast.success(lang === 'hr' ? `+${activity.base_points} bodova!` : `+${activity.base_points} points!`);
       fetchData();
     } catch (error) {
       console.error('Error logging activity:', error);
-      alert(error.response?.data?.detail || 'Failed to log activity');
+      toast.error(error.response?.data?.detail || 'Failed to log activity');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const addCustomActivity = async () => {
+    if (!newActivity.name_en || !newActivity.name_hr) {
+      toast.error(lang === 'hr' ? 'Unesite naziv aktivnosti' : 'Enter activity name');
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/bereket/custom-activities`, newActivity, { withCredentials: true });
+      toast.success(lang === 'hr' ? 'Aktivnost dodana!' : 'Activity added!');
+      setShowAddModal(false);
+      setNewActivity({
+        name_en: '',
+        name_hr: '',
+        description_en: '',
+        description_hr: '',
+        base_points: 1,
+        max_daily_points: null,
+        icon: 'star'
+      });
+      fetchData();
+    } catch (error) {
+      console.error('Error adding custom activity:', error);
+      toast.error(lang === 'hr' ? 'Greška pri dodavanju' : 'Error adding activity');
+    }
+  };
+
+  const deleteCustomActivity = async (activityId) => {
+    if (!confirm(lang === 'hr' ? 'Obriši aktivnost?' : 'Delete activity?')) return;
+
+    try {
+      await axios.delete(`${API}/bereket/custom-activities/${activityId}`, { withCredentials: true });
+      toast.success(lang === 'hr' ? 'Aktivnost obrisana!' : 'Activity deleted!');
+      fetchData();
+    } catch (error) {
+      console.error('Error deleting activity:', error);
     }
   };
 
