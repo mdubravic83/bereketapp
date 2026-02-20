@@ -389,6 +389,215 @@ class BereketAPITester:
         
         return False
 
+    def test_prayer_times_city(self):
+        """Test fetching prayer times for a city"""
+        try:
+            # Test with Sarajevo, Bosnia and Herzegovina
+            params = {
+                "city": "Sarajevo",
+                "country": "Bosnia and Herzegovina",
+                "method": 2
+            }
+            
+            response = self.session.get(f"{self.api_url}/prayer-times/city", params=params, timeout=15)
+            
+            if response.status_code == 200:
+                prayer_times = response.json()
+                required_fields = ['city', 'country', 'date', 'timings']
+                if all(field in prayer_times for field in required_fields):
+                    timings = prayer_times['timings']
+                    prayer_names = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
+                    if all(prayer in timings for prayer in prayer_names):
+                        self.log_result("Prayer Times by City", True, f"Retrieved prayer times for {prayer_times['city']}")
+                        return True
+                    else:
+                        self.log_result("Prayer Times by City", False, error_msg="Missing prayer timings in response")
+                else:
+                    self.log_result("Prayer Times by City", False, error_msg="Missing required fields in prayer times")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Prayer Times by City", False, error_msg=f"Failed to get prayer times: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Prayer Times by City", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_prayer_settings(self):
+        """Test fetching and updating prayer settings"""
+        if not self.session_token:
+            return False
+            
+        try:
+            # Test getting prayer settings
+            response = self.session.get(f"{self.api_url}/prayer-settings", timeout=10)
+            
+            if response.status_code == 200:
+                settings = response.json()
+                required_fields = ['user_id', 'fajr_adjustment', 'dhuhr_adjustment', 'asr_adjustment', 'maghrib_adjustment', 'isha_adjustment', 'default_city', 'default_country']
+                if all(field in settings for field in required_fields):
+                    self.log_result("Get Prayer Settings", True, f"Retrieved settings for {settings['default_city']}")
+                    
+                    # Test updating prayer settings
+                    update_data = {
+                        "fajr_adjustment": 5,
+                        "dhuhr_adjustment": -2,
+                        "default_city": "Istanbul",
+                        "default_country": "Turkey"
+                    }
+                    
+                    update_response = self.session.post(
+                        f"{self.api_url}/prayer-settings",
+                        json=update_data,
+                        timeout=10
+                    )
+                    
+                    if update_response.status_code == 200:
+                        updated_settings = update_response.json()
+                        if (updated_settings.get('fajr_adjustment') == 5 and 
+                            updated_settings.get('dhuhr_adjustment') == -2 and 
+                            updated_settings.get('default_city') == "Istanbul"):
+                            self.log_result("Update Prayer Settings", True, "Prayer adjustments updated successfully")
+                            return True
+                        else:
+                            self.log_result("Update Prayer Settings", False, error_msg="Settings update not reflected correctly")
+                    else:
+                        error_detail = update_response.json().get('detail', 'Unknown error') if update_response.content else f"Status {update_response.status_code}"
+                        self.log_result("Update Prayer Settings", False, error_msg=f"Failed to update settings: {error_detail}")
+                else:
+                    self.log_result("Get Prayer Settings", False, error_msg="Missing required fields in settings")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Get Prayer Settings", False, error_msg=f"Failed to get settings: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Prayer Settings", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_quran_reciters(self):
+        """Test fetching Quran reciters list"""
+        try:
+            response = self.session.get(f"{self.api_url}/quran/reciters", timeout=10)
+            
+            if response.status_code == 200:
+                reciters = response.json()
+                if isinstance(reciters, list) and len(reciters) > 0:
+                    first_reciter = reciters[0]
+                    required_fields = ['id', 'name', 'name_ar']
+                    if all(field in first_reciter for field in required_fields):
+                        # Check for specific reciters mentioned in the code
+                        reciter_ids = [r['id'] for r in reciters]
+                        expected_reciters = ['ar.alafasy', 'ar.abdulbasitmurattal', 'ar.abdurrahmaansudais']
+                        if all(reciter in reciter_ids for reciter in expected_reciters):
+                            self.log_result("Quran Reciters", True, f"Retrieved {len(reciters)} reciters")
+                            return True
+                        else:
+                            self.log_result("Quran Reciters", False, error_msg="Missing expected reciters")
+                    else:
+                        self.log_result("Quran Reciters", False, error_msg="Missing required fields in reciter data")
+                else:
+                    self.log_result("Quran Reciters", False, error_msg="Empty or invalid reciters response")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Quran Reciters", False, error_msg=f"Failed to get reciters: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Reciters", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_quran_surahs(self):
+        """Test fetching Quran surahs list"""
+        try:
+            response = self.session.get(f"{self.api_url}/quran/surahs", timeout=10)
+            
+            if response.status_code == 200:
+                surahs = response.json()
+                if isinstance(surahs, list) and len(surahs) > 0:
+                    first_surah = surahs[0]
+                    required_fields = ['number', 'name', 'name_ar', 'juz']
+                    if all(field in first_surah for field in required_fields):
+                        # Check for Al-Fatihah as first surah
+                        if (first_surah['number'] == 1 and 
+                            first_surah['name'] == "Al-Fatihah" and
+                            len(surahs) >= 10):  # At least 10 surahs as per the data
+                            self.log_result("Quran Surahs", True, f"Retrieved {len(surahs)} surahs")
+                            return True
+                        else:
+                            self.log_result("Quran Surahs", False, error_msg="Incorrect surah data structure")
+                    else:
+                        self.log_result("Quran Surahs", False, error_msg="Missing required fields in surah data")
+                else:
+                    self.log_result("Quran Surahs", False, error_msg="Empty or invalid surahs response")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Quran Surahs", False, error_msg=f"Failed to get surahs: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Surahs", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_quran_audio_api(self):
+        """Test Quran audio API responses"""
+        try:
+            # Test single ayah audio
+            reciter_id = "ar.alafasy"
+            surah_number = 1  # Al-Fatihah
+            ayah_number = 1
+            
+            response = self.session.get(
+                f"{self.api_url}/quran/audio/{reciter_id}/{surah_number}/{ayah_number}",
+                timeout=15
+            )
+            
+            if response.status_code == 200:
+                audio_data = response.json()
+                required_fields = ['audio_url', 'surah', 'ayah', 'reciter']
+                if all(field in audio_data for field in required_fields):
+                    audio_url = audio_data['audio_url']
+                    if audio_url and audio_url.startswith('http'):
+                        self.log_result("Quran Single Ayah Audio", True, f"Retrieved audio URL for Surah {surah_number}, Ayah {ayah_number}")
+                        
+                        # Test full surah audio
+                        surah_response = self.session.get(
+                            f"{self.api_url}/quran/audio-surah/{reciter_id}/{surah_number}",
+                            timeout=20
+                        )
+                        
+                        if surah_response.status_code == 200:
+                            surah_audio_data = surah_response.json()
+                            surah_required_fields = ['surah', 'reciter', 'ayahs']
+                            if all(field in surah_audio_data for field in surah_required_fields):
+                                ayahs = surah_audio_data['ayahs']
+                                if isinstance(ayahs, list) and len(ayahs) > 0:
+                                    first_ayah = ayahs[0]
+                                    if 'number' in first_ayah and 'audio' in first_ayah:
+                                        self.log_result("Quran Full Surah Audio", True, f"Retrieved {len(ayahs)} ayah audio URLs for Surah {surah_number}")
+                                        return True
+                                    else:
+                                        self.log_result("Quran Full Surah Audio", False, error_msg="Missing ayah audio fields")
+                                else:
+                                    self.log_result("Quran Full Surah Audio", False, error_msg="Empty ayahs list in surah audio")
+                            else:
+                                self.log_result("Quran Full Surah Audio", False, error_msg="Missing required fields in surah audio")
+                        else:
+                            error_detail = surah_response.json().get('detail', 'Unknown error') if surah_response.content else f"Status {surah_response.status_code}"
+                            self.log_result("Quran Full Surah Audio", False, error_msg=f"Failed to get surah audio: {error_detail}")
+                    else:
+                        self.log_result("Quran Single Ayah Audio", False, error_msg="Invalid audio URL")
+                else:
+                    self.log_result("Quran Single Ayah Audio", False, error_msg="Missing required fields in audio response")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Quran Single Ayah Audio", False, error_msg=f"Failed to get audio: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Audio API", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
     def test_logout(self):
         """Test logout functionality"""
         if not self.session_token:
