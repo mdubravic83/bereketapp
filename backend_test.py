@@ -770,6 +770,12 @@ class BereketAPITester:
         print("-" * 50)
         self.test_prayer_times_city()
         self.test_prayer_settings()
+        
+        # CRITICAL: Test Quran Preferences (ObjectId serialization fix verification)
+        print("\n📖 Testing Quran Preferences - VERIFYING ObjectId FIX...")
+        print("-" * 50)
+        self.test_quran_preferences()
+        self.test_quran_font_styles()
         self.test_quran_reciters()
         self.test_quran_surahs()
         self.test_quran_audio_api()
