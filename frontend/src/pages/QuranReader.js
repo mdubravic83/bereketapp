@@ -301,6 +301,21 @@ export default function QuranReader({ user }) {
       return null;
     }
     
+    // Check if we have a preloaded URL
+    const key = `${surah}:${ayah}`;
+    if (preloadedAudio[key]) {
+      return preloadedAudio[key];
+    }
+    
+    // Try direct CDN URL first (much faster, no API call)
+    const directUrl = getDirectAudioUrl(preferences.preferred_reciter, surah, ayah);
+    if (directUrl) {
+      // Preload next ayah for seamless transition
+      preloadNextAudio(surah, ayah);
+      return directUrl;
+    }
+    
+    // Fallback to API call for reciters not in CDN map
     setAudioLoading(true);
     try {
       const response = await axios.get(
