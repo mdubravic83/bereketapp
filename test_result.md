@@ -116,6 +116,83 @@ backend:
         - working: true
           agent: "main"
           comment: "Fixed CORS middleware position and verified manual registration API works."
+  - task: "Prayer Times API - Fetch by City"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Successfully tested /prayer-times/city endpoint. Returns prayer times for Sarajevo with all required fields (fajr, sunrise, dhuhr, asr, maghrib, isha)."
+  - task: "Prayer Settings API - Get and Update"
+    implemented: true
+    working: false
+    file: "backend/server.py"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: false
+          agent: "testing"
+          comment: "CRITICAL: /prayer-settings endpoint returns 520 error due to MongoDB ObjectId serialization issue. Backend crashes when creating new prayer settings. Needs main agent to fix ObjectId handling in FastAPI response serialization."
+  - task: "Prayer Status API - Today and Update"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Successfully tested /prayers/today and /prayers/update endpoints. Prayer tracking works correctly - can fetch today's prayers and mark them as completed."
+  - task: "Quran Reciters API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Successfully tested /quran/reciters endpoint. Returns 11 reciters with all required fields (id, name, name_ar) including expected reciters like ar.alafasy."
+  - task: "Quran Surahs API"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Successfully tested /quran/surahs endpoint. Returns 10 surahs with proper structure (number, name, name_ar, juz) starting with Al-Fatihah."
+  - task: "Quran Audio API - Single Ayah"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Successfully tested /quran/audio/{reciter_id}/{surah_number}/{ayah_number} endpoint. Returns valid audio URL for Surah 1, Ayah 1 with ar.alafasy reciter."
+  - task: "Quran Audio API - Full Surah"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "testing"
+          comment: "Successfully tested /quran/audio-surah/{reciter_id}/{surah_number} endpoint. Returns 7 ayah audio URLs for Surah 1 with proper structure (number, audio)."
 
 frontend:
   - task: "Fix Backend URL configuration"
