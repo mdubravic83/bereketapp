@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookMarked, Heart, HandCoins, Sparkles, User, LogOut, Globe, Gem, Book } from 'lucide-react';
+import { Home, BookMarked, Heart, HandCoins, Sparkles, User, LogOut, Globe, Gem, Book, Clock, BookOpen } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -28,11 +28,10 @@ export default function Layout({ children, user }) {
 
   const navItems = [
     { path: '/dashboard', icon: Home, label: t('dashboard') },
-    { path: '/quran', icon: Book, label: i18n.language === 'hr' ? 'Kuran' : 'Quran' },
+    { path: '/prayer-times', icon: Clock, label: i18n.language === 'hr' ? 'Vaktija' : 'Prayer Times' },
+    { path: '/quran-reader', icon: BookOpen, label: i18n.language === 'hr' ? 'Kuran' : 'Quran' },
     { path: '/bereket', icon: Gem, label: i18n.language === 'hr' ? 'Bereket' : 'Barakah' },
     { path: '/prayers', icon: BookMarked, label: t('prayers') },
-    { path: '/sadaqah', icon: HandCoins, label: t('sadaqah') },
-    { path: '/good-deeds', icon: Heart, label: t('good_deeds') },
     { path: '/dhikr', icon: Sparkles, label: t('dhikr') },
   ];
 

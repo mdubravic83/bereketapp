@@ -12,6 +12,8 @@ import Dhikr from './pages/Dhikr';
 import Bereket from './pages/Bereket';
 import BereketStats from './pages/BereketStats';
 import Quran from './pages/Quran';
+import QuranReader from './pages/QuranReader';
+import PrayerTimes from './pages/PrayerTimes';
 import AuthCallback from './components/AuthCallback';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -88,6 +90,22 @@ function AppRouter() {
         element={
           <ProtectedRoute>
             {({ user }) => <Quran user={user} />}
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/quran-reader"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <QuranReader user={user} />}
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/prayer-times"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <PrayerTimes user={user} />}
           </ProtectedRoute>
         }
       />
