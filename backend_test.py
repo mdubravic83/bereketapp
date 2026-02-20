@@ -610,8 +610,6 @@ class BereketAPITester:
         """Verify that other prayer endpoints are still working after the fix"""
         if not self.session_token:
             return False
-            
-        headers = {"Authorization": f"Bearer {self.session_token}"}
         
         # Test multiple prayer-related endpoints to ensure they still work
         endpoints_to_test = [
@@ -624,10 +622,8 @@ class BereketAPITester:
         
         for endpoint, test_name, needs_auth in endpoints_to_test:
             try:
-                if needs_auth:
-                    response = self.session.get(f"{self.api_url}{endpoint}", headers=headers, timeout=10)
-                else:
-                    response = self.session.get(f"{self.api_url}{endpoint}", timeout=10)
+                # All authenticated endpoints use cookies, non-auth don't need anything
+                response = self.session.get(f"{self.api_url}{endpoint}", timeout=10)
                 
                 if response.status_code == 200:
                     self.log_result(f"Prayer Integrity - {test_name}", True, "Endpoint working correctly")
