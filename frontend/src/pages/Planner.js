@@ -82,14 +82,20 @@ export default function Planner({ user }) {
       // Get user's prayer settings for city
       const settingsRes = await axios.get(`${API}/prayertimes/settings`, { withCredentials: true });
       const city = settingsRes.data?.city || 'Sarajevo';
-      const country = settingsRes.data?.country || 'Bosnia';
+      const country = settingsRes.data?.country || 'Bosnia and Herzegovina';
       const adjustments = settingsRes.data?.adjustments || {};
       
-      // Fetch prayer times for that city
-      const response = await axios.get(
-        `${API}/prayertimes/${encodeURIComponent(city)}/${encodeURIComponent(country)}`,
-        { withCredentials: true }
-      );
+      // Parse date for API
+      const dateObj = new Date(selectedDate);
+      const day = dateObj.getDate();
+      const month = dateObj.getMonth() + 1;
+      const year = dateObj.getFullYear();
+      
+      // Fetch prayer times for that city and date
+      const response = await axios.get(`${API}/prayer-times/city`, {
+        params: { city, country, day, month, year },
+        withCredentials: true
+      });
       
       if (response.data?.timings) {
         // Apply adjustments
@@ -104,9 +110,30 @@ export default function Planner({ user }) {
           }
         });
         setPrayerTimes(timings);
+        console.log('Prayer times loaded:', timings);
       }
     } catch (error) {
       console.error('Error fetching prayer times:', error);
+      // Fallback - try without settings
+      try {
+        const dateObj = new Date(selectedDate);
+        const response = await axios.get(`${API}/prayer-times/city`, {
+          params: { 
+            city: 'Sarajevo', 
+            country: 'Bosnia and Herzegovina',
+            day: dateObj.getDate(),
+            month: dateObj.getMonth() + 1,
+            year: dateObj.getFullYear()
+          },
+          withCredentials: true
+        });
+        if (response.data?.timings) {
+          setPrayerTimes(response.data.timings);
+          console.log('Prayer times loaded (fallback):', response.data.timings);
+        }
+      } catch (fallbackError) {
+        console.error('Fallback also failed:', fallbackError);
+      }
     }
   };
 
