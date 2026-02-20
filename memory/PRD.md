@@ -58,36 +58,46 @@ Mobile-first (PWA) and web application to help practicing Muslims increase their
 
 ### New Features (February 2026)
 
-9. **Prayer Times Integration with Prayers Module**
-   - Vaktija integrated into Prayers tracking page
+9. **Prayer Times (Vaktija) - Separate Page**
+   - Shows all 6 prayer times: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha
+   - Sunrise highlighted with amber styling
    - Individual time adjustments per prayer (+/- minutes)
-   - City/Country selection with Save button
-   - Adjusted times shown with original times
-   - Settings panel accessible via Settings button
-   - APIs: api.aladhan.com
+   - City selection (Sarajevo, Zagreb, Mostar, Tuzla, Rijeka, Split)
+   - Geolocation support
+   - Hijri date display
+   - API: api.aladhan.com
 
-10. **Enhanced Quran Reader**
+10. **Prayers Tracking - Simple Module**
+    - Track 5 daily prayers (Fajr, Dhuhr, Asr, Maghrib, Isha)
+    - Simple toggle to mark as completed
+    - Daily counter (Today: X/5)
+    - No prayer times shown (vaktija is separate)
+
+11. **Enhanced Quran Reader**
     - **Reading Modes:**
-      - Single Ayah (one verse at a time)
-      - Multiple Ayahs (configurable: 3, 5, 10, 15, 20)
-      - Full Surah (entire chapter)
+      - Single Ayah, Multiple Ayahs (3-20), Full Surah
     - **Display Options:**
       - Toggle Arabic text on/off
       - Toggle Translation on/off (Besim Korkut)
+    - **Arabic Font Styles:**
+      - Uthmani (Medina Mushaf)
+      - IndoPak (Nastaliq)
+      - Simple Arabic
     - **Audio Recitation:**
-      - 10+ Qaris (reciters) available
-      - Mishary Rashid Alafasy, Abdul Basit, As-Sudais, Al-Husary, etc.
-      - Play/Pause audio controls
-      - API: api.alquran.cloud
+      - 11 Qaris including Aziz Alili (Bošnjački)
+      - Mishary Alafasy, Abdul Basit, As-Sudais, Al-Husary, etc.
+      - Play/Pause controls (hidden for reciters without audio API)
+      - Auto-tracks listened ayahs
     - **Progress Tracking:**
-      - Mark as Read (logs reading progress)
-      - Mark as Memorized (logs hifz progress)
+      - Mark as Read (logs progress)
+      - Mark as Memorized (hifz tracking)
+      - Listened today counter
       - Per-surah progress display
-      - Bereket points integration (auto-awards)
     - **Bereket Points:**
       - 1 point per ayah read (max 5 per action)
       - +3 bonus for memorization
-    - API: quranenc.com (translation)
+      - 1 point per listened ayah (max 3 per day)
+    - APIs: quranenc.com, api.alquran.cloud
 
 ---
 
