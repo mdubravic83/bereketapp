@@ -149,6 +149,81 @@ class BereketReflectionCreate(BaseModel):
     question2: str
     question3: str
 
+# Custom Activity Models
+class CustomActivityCreate(BaseModel):
+    name_en: str
+    name_hr: str
+    description_en: str = ""
+    description_hr: str = ""
+    category: str = "custom"
+    base_points: int = 1
+    max_daily_points: Optional[int] = None
+    icon: str = "star"
+
+class CustomActivity(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    activity_id: str
+    user_id: str
+    name_en: str
+    name_hr: str
+    description_en: str
+    description_hr: str
+    category: str
+    base_points: int
+    max_daily_points: Optional[int] = None
+    icon: str
+    created_at: datetime
+
+# Journal Models
+class JournalEntryCreate(BaseModel):
+    title: str
+    content: str
+    mood: Optional[str] = None  # grateful, peaceful, struggling, motivated, reflective
+    tags: List[str] = []
+    niyyah: Optional[str] = None  # daily intention
+    shukr: Optional[str] = None  # gratitude
+
+class JournalEntry(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    entry_id: str
+    user_id: str
+    date: str
+    title: str
+    content: str
+    mood: Optional[str] = None
+    tags: List[str] = []
+    niyyah: Optional[str] = None
+    shukr: Optional[str] = None
+    created_at: datetime
+
+# Planner Models  
+class PlannerEventCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    start_time: str  # ISO format
+    end_time: Optional[str] = None
+    event_type: str = "general"  # prayer, quran, dhikr, sadaqah, custom, general
+    is_recurring: bool = False
+    recurrence_rule: Optional[str] = None  # RRULE format for iCal
+    reminder_minutes: Optional[int] = None
+    bereket_activity_id: Optional[str] = None  # link to bereket activity
+
+class PlannerEvent(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    event_id: str
+    user_id: str
+    title: str
+    description: Optional[str] = None
+    start_time: str
+    end_time: Optional[str] = None
+    event_type: str
+    is_recurring: bool
+    recurrence_rule: Optional[str] = None
+    reminder_minutes: Optional[int] = None
+    bereket_activity_id: Optional[str] = None
+    completed: bool = False
+    created_at: datetime
+
 class BereketStats(BaseModel):
     today_points: int
     today_level: str
