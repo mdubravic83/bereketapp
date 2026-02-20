@@ -116,9 +116,8 @@ export default function QuranReader({ user }) {
     handlePlayback();
 
     return () => {
-      if (!isPlaying) {
-        audio.pause();
-      }
+      // Don't pause on cleanup to avoid interruptions during re-renders
+      // Only pause if component unmounts completely or isPlaying becomes false
     };
   }, [audioUrl, isPlaying]);
 
@@ -230,22 +229,16 @@ export default function QuranReader({ user }) {
     }
   };
 
-  const toggleAudio = async () => {
-    if (isPlaying) {
+  // Fixed toggleAudio to accept target ayah directly
+  const toggleAudio = async (targetSura = selectedSura, targetAya = selectedAya) => {
+    if (isPlaying && targetSura === selectedSura && targetAya === selectedAya) {
       setIsPlaying(false);
-      // Don't nullify audioUrl immediately to allow resume if needed, but here we want to stop
-      // setAudioUrl(null); 
     } else {
-      // If we have a URL for current ayah, just play
-      if (audioUrl && audioRef.current?.src === audioUrl) {
+      const url = await fetchAudio(targetSura, targetAya);
+      if (url) {
+        setAudioUrl(url);
         setIsPlaying(true);
-      } else {
-        const url = await fetchAudio(selectedSura, selectedAya);
-        if (url) {
-          setAudioUrl(url);
-          setIsPlaying(true);
-          setCurrentRepeat(0);
-        }
+        setCurrentRepeat(0);
       }
     }
   };
@@ -278,13 +271,14 @@ export default function QuranReader({ user }) {
     if (preferences.reading_mode === 'ayah') {
       if (selectedAya < currentSurah.total_ayahs) {
         const nextAyah = selectedAya + 1;
-        // Important: Fetch audio FIRST, then update state to avoid race conditions
+        
+        // Fetch audio for next ayah
         const nextUrl = await fetchAudio(selectedSura, nextAyah);
         
         if (nextUrl) {
-           setSelectedAya(nextAyah); // This triggers fetchContent
-           setAudioUrl(nextUrl);     // This triggers audio play
-           // isPlaying remains true
+           setSelectedAya(nextAyah); 
+           setAudioUrl(nextUrl);     
+           // isPlaying remains true, so effect will trigger play
         } else {
            setIsPlaying(false);
         }
@@ -303,7 +297,19 @@ export default function QuranReader({ user }) {
         setIsPlaying(false);
       }
     } else {
-      setIsPlaying(false);
+      // Logic for multi-ayah/surah view - should auto-scroll/highlight
+      if (selectedAya < currentSurah.total_ayahs) {
+         const nextAyah = selectedAya + 1;
+         const nextUrl = await fetchAudio(selectedSura, nextAyah);
+         if (nextUrl) {
+            setSelectedAya(nextAyah);
+            setAudioUrl(nextUrl);
+         } else {
+            setIsPlaying(false);
+         }
+      } else {
+         setIsPlaying(false);
+      }
     }
   };
 
@@ -425,7 +431,7 @@ export default function QuranReader({ user }) {
           </div>
           <button
             onClick={() => setShowSettings(!showSettings)}
-            className="p-3 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-all"
+            className="p-3 bg-white border border-stone-200 rounded-xl hover:bg-stone-50 transition-all z-20 relative"
           >
             <Settings className="w-5 h-5 text-[#57534E]" />
           </button>
@@ -433,149 +439,156 @@ export default function QuranReader({ user }) {
 
         {/* Settings Panel */}
         {showSettings && (
-          <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6 animate-in slide-in-from-top-2">
-            <h2 className="text-lg font-heading font-semibold text-[#292524] mb-4">
-              {lang === 'hr' ? 'Postavke' : 'Settings'}
-            </h2>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Reading Mode */}
-              <div>
-                <label className="block text-sm font-medium text-[#292524] mb-2">
-                  {lang === 'hr' ? 'Način čitanja' : 'Reading Mode'}
-                </label>
-                <div className="flex gap-2">
-                  {Object.entries(READING_MODES).map(([mode, labels]) => (
-                    <button
-                      key={mode}
-                      onClick={() => savePreferences({ reading_mode: mode })}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                        preferences.reading_mode === mode
-                          ? 'bg-primary text-white'
-                          : 'bg-stone-100 text-[#57534E] hover:bg-stone-200'
-                      }`}
-                    >
-                      {lang === 'hr' ? labels.label_hr : labels.label_en}
-                    </button>
-                  ))}
-                </div>
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm" onClick={() => setShowSettings(false)}>
+            <div className="bg-white rounded-2xl p-6 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-in scale-95" onClick={e => e.stopPropagation()}>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-heading font-semibold text-[#292524]">
+                  {lang === 'hr' ? 'Postavke' : 'Settings'}
+                </h2>
+                <button onClick={() => setShowSettings(false)} className="text-stone-400 hover:text-stone-600">
+                  X
+                </button>
               </div>
-
-              {/* Hifz Mode / Repeat */}
-              <div>
-                 <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
-                   <Repeat className="w-4 h-4" />
-                   {lang === 'hr' ? 'Hifz Mode (Ponavljanje)' : 'Hifz Mode (Repeat)'}
-                 </label>
-                 <select
-                   value={repeatMode}
-                   onChange={(e) => setRepeatMode(Number(e.target.value))}
-                   className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
-                 >
-                   {REPEAT_OPTIONS.map(opt => (
-                     <option key={opt.value} value={opt.value}>
-                       {lang === 'hr' ? opt.label_hr : opt.label_en}
-                     </option>
-                   ))}
-                 </select>
-              </div>
-
-              {/* Ayahs per view */}
-              {preferences.reading_mode === 'custom' && (
+              
+              <div className="grid grid-cols-1 gap-6">
+                {/* Reading Mode */}
                 <div>
                   <label className="block text-sm font-medium text-[#292524] mb-2">
-                    {lang === 'hr' ? 'Broj ajeta' : 'Ayahs per view'}
+                    {lang === 'hr' ? 'Način čitanja' : 'Reading Mode'}
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(READING_MODES).map(([mode, labels]) => (
+                      <button
+                        key={mode}
+                        onClick={() => savePreferences({ reading_mode: mode })}
+                        className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                          preferences.reading_mode === mode
+                            ? 'bg-primary text-white'
+                            : 'bg-stone-100 text-[#57534E] hover:bg-stone-200'
+                        }`}
+                      >
+                        {lang === 'hr' ? labels.label_hr : labels.label_en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Hifz Mode / Repeat */}
+                <div>
+                   <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
+                     <Repeat className="w-4 h-4" />
+                     {lang === 'hr' ? 'Hifz Mode (Ponavljanje)' : 'Hifz Mode (Repeat)'}
+                   </label>
+                   <select
+                     value={repeatMode}
+                     onChange={(e) => setRepeatMode(Number(e.target.value))}
+                     className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
+                   >
+                     {REPEAT_OPTIONS.map(opt => (
+                       <option key={opt.value} value={opt.value}>
+                         {lang === 'hr' ? opt.label_hr : opt.label_en}
+                       </option>
+                     ))}
+                   </select>
+                </div>
+
+                {/* Ayahs per view */}
+                {preferences.reading_mode === 'custom' && (
+                  <div>
+                    <label className="block text-sm font-medium text-[#292524] mb-2">
+                      {lang === 'hr' ? 'Broj ajeta' : 'Ayahs per view'}
+                    </label>
+                    <select
+                      value={preferences.ayahs_per_view}
+                      onChange={(e) => savePreferences({ ayahs_per_view: parseInt(e.target.value) })}
+                      className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
+                    >
+                      {[3, 5, 10, 15, 20].map(n => (
+                        <option key={n} value={n}>{n} {lang === 'hr' ? 'ajeta' : 'ayahs'}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* Show/Hide toggles */}
+                <div>
+                  <label className="block text-sm font-medium text-[#292524] mb-2">
+                    {lang === 'hr' ? 'Prikaz' : 'Display'}
+                  </label>
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => savePreferences({ show_arabic: !preferences.show_arabic })}
+                      className={`flex-1 flex items-center justify-center gap-2 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
+                        preferences.show_arabic
+                          ? 'bg-primary/10 text-primary border-primary/20 border'
+                          : 'bg-stone-100 text-[#57534E]'
+                      }`}
+                    >
+                      {preferences.show_arabic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                      {lang === 'hr' ? 'Arapski' : 'Arabic'}
+                    </button>
+                    <button
+                      onClick={() => savePreferences({ show_translation: !preferences.show_translation })}
+                      className={`flex-1 flex items-center justify-center gap-2 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
+                        preferences.show_translation
+                          ? 'bg-primary/10 text-primary border-primary/20 border'
+                          : 'bg-stone-100 text-[#57534E]'
+                      }`}
+                    >
+                      {preferences.show_translation ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                      {lang === 'hr' ? 'Prijevod' : 'Translation'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Arabic Font Style */}
+                <div>
+                  <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
+                    <Type className="w-4 h-4" />
+                    {lang === 'hr' ? 'Stil pisanja' : 'Arabic Font Style'}
                   </label>
                   <select
-                    value={preferences.ayahs_per_view}
-                    onChange={(e) => savePreferences({ ayahs_per_view: parseInt(e.target.value) })}
-                    className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
+                    value={preferences.arabic_font_style}
+                    onChange={(e) => savePreferences({ arabic_font_style: e.target.value })}
+                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
                   >
-                    {[3, 5, 10, 15, 20].map(n => (
-                      <option key={n} value={n}>{n} {lang === 'hr' ? 'ajeta' : 'ayahs'}</option>
+                    {Object.entries(FONT_STYLES).map(([id, style]) => (
+                      <option key={id} value={id}>{style.name}</option>
                     ))}
                   </select>
                 </div>
-              )}
 
-              {/* Show/Hide toggles */}
-              <div>
-                <label className="block text-sm font-medium text-[#292524] mb-2">
-                  {lang === 'hr' ? 'Prikaz' : 'Display'}
-                </label>
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => savePreferences({ show_arabic: !preferences.show_arabic })}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                      preferences.show_arabic
-                        ? 'bg-primary/10 text-primary'
-                        : 'bg-stone-100 text-[#57534E]'
-                    }`}
+                {/* Reciter Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
+                    <Headphones className="w-4 h-4" />
+                    {lang === 'hr' ? 'Učač (Kari)' : 'Reciter (Qari)'}
+                  </label>
+                  <select
+                    value={preferences.preferred_reciter}
+                    onChange={(e) => {
+                      savePreferences({ preferred_reciter: e.target.value });
+                      setAudioUrl(null);
+                      setIsPlaying(false);
+                    }}
+                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20"
                   >
-                    {preferences.show_arabic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                    {lang === 'hr' ? 'Arapski' : 'Arabic'}
-                  </button>
-                  <button
-                    onClick={() => savePreferences({ show_translation: !preferences.show_translation })}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                      preferences.show_translation
-                        ? 'bg-primary/10 text-primary'
-                        : 'bg-stone-100 text-[#57534E]'
-                    }`}
-                  >
-                    {preferences.show_translation ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-                    {lang === 'hr' ? 'Prijevod' : 'Translation'}
-                  </button>
+                    {reciters.map(reciter => (
+                      <option key={reciter.id} value={reciter.id}>
+                        {reciter.name} - {reciter.name_ar} {reciter.is_bosnian ? '(Bošnjački)' : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
-
-              {/* Arabic Font Style */}
-              <div>
-                <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
-                  <Type className="w-4 h-4" />
-                  {lang === 'hr' ? 'Stil pisanja' : 'Arabic Font Style'}
-                </label>
-                <select
-                  value={preferences.arabic_font_style}
-                  onChange={(e) => savePreferences({ arabic_font_style: e.target.value })}
-                  className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
-                >
-                  {Object.entries(FONT_STYLES).map(([id, style]) => (
-                    <option key={id} value={id}>{style.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Reciter Selection */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-[#292524] mb-2 flex items-center gap-2">
-                  <Headphones className="w-4 h-4" />
-                  {lang === 'hr' ? 'Učač (Kari)' : 'Reciter (Qari)'}
-                </label>
-                <select
-                  value={preferences.preferred_reciter}
-                  onChange={(e) => {
-                    savePreferences({ preferred_reciter: e.target.value });
-                    setAudioUrl(null);
-                    setIsPlaying(false);
-                  }}
-                  className="w-full px-4 py-2 bg-white border border-stone-200 rounded-lg"
-                >
-                  {reciters.map(reciter => (
-                    <option key={reciter.id} value={reciter.id}>
-                      {reciter.name} - {reciter.name_ar} {reciter.is_bosnian ? '(Bošnjački)' : ''}
-                    </option>
-                  ))}
-                </select>
               </div>
             </div>
           </div>
         )}
 
         {/* Surah/Ayah Selector */}
-        <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6">
-          <div className="flex flex-col md:flex-row gap-4 items-center">
-             <div className="flex-1 w-full flex gap-2">
+        <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-4 md:p-6 shadow-card mb-6">
+          <div className="flex flex-col gap-4">
+             <div className="flex items-center gap-2 w-full">
                 <button 
                     onClick={handlePrevious}
                     className="p-3 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
@@ -590,11 +603,11 @@ export default function QuranReader({ user }) {
                     setAudioUrl(null);
                     setIsPlaying(false);
                 }}
-                className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg"
+                className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg min-w-0"
                 >
                 {surahs.map(surah => (
                     <option key={surah.number} value={surah.number}>
-                    {surah.number}. {surah.name} - {surah.name_arabic} ({surah.total_ayahs} {lang === 'hr' ? 'ajeta' : 'ayahs'})
+                    {surah.number}. {surah.name}
                     </option>
                 ))}
                 </select>
@@ -606,49 +619,53 @@ export default function QuranReader({ user }) {
                 </button>
             </div>
 
-            {preferences.reading_mode !== 'surah' && currentSurah && (
-              <input
-                type="number"
-                min="1"
-                max={currentSurah.total_ayahs}
-                value={selectedAya}
-                onChange={(e) => {
-                  setSelectedAya(parseInt(e.target.value) || 1);
-                  setAudioUrl(null);
-                  setIsPlaying(false);
-                }}
-                className="w-full md:w-32 px-4 py-3 bg-white border border-stone-200 rounded-lg text-center"
-                placeholder={lang === 'hr' ? 'Ajet' : 'Ayah'}
-              />
-            )}
-
-            {/* Audio Controls */}
-            {preferences.preferred_reciter !== 'aziz_alili' && (
-              <div className="flex items-center gap-2">
-                <div className={`flex items-center px-3 py-2 rounded-lg border ${repeatMode !== 0 ? 'bg-accent/10 border-accent/30 text-accent' : 'bg-stone-50 border-stone-200 text-stone-400'}`}>
-                    {repeatMode === -1 ? <InfinityIcon className="w-4 h-4" /> : <Repeat1 className="w-4 h-4" />}
-                    {repeatMode > 0 && <span className="ml-1 text-xs font-bold">{repeatMode}x</span>}
+            <div className="flex items-center gap-2 w-full">
+                {preferences.reading_mode !== 'surah' && currentSurah && (
+                <div className="flex-1">
+                    <input
+                        type="number"
+                        min="1"
+                        max={currentSurah.total_ayahs}
+                        value={selectedAya}
+                        onChange={(e) => {
+                        setSelectedAya(parseInt(e.target.value) || 1);
+                        setAudioUrl(null);
+                        setIsPlaying(false);
+                        }}
+                        className="w-full px-4 py-3 bg-white border border-stone-200 rounded-lg text-center"
+                        placeholder={lang === 'hr' ? 'Ajet' : 'Ayah'}
+                    />
                 </div>
+                )}
 
-                <button
-                  onClick={toggleAudio}
-                  disabled={audioLoading}
-                  className={`p-3 rounded-lg transition-all ${
-                    isPlaying
-                      ? 'bg-primary text-white shadow-lg scale-105'
-                      : 'bg-stone-100 text-[#57534E] hover:bg-stone-200'
-                  }`}
-                >
-                  {audioLoading ? (
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
-                  ) : isPlaying ? (
-                    <Pause className="w-5 h-5 fill-current" />
-                  ) : (
-                    <Play className="w-5 h-5 fill-current" />
-                  )}
-                </button>
-              </div>
-            )}
+                {/* Audio Controls */}
+                {preferences.preferred_reciter !== 'aziz_alili' && (
+                <div className="flex items-center gap-2 ml-auto">
+                    <div className={`flex items-center px-3 py-3 rounded-lg border ${repeatMode !== 0 ? 'bg-accent/10 border-accent/30 text-accent' : 'bg-stone-50 border-stone-200 text-stone-400'}`}>
+                        {repeatMode === -1 ? <InfinityIcon className="w-4 h-4" /> : <Repeat1 className="w-4 h-4" />}
+                        {repeatMode > 0 && <span className="ml-1 text-xs font-bold">{repeatMode}x</span>}
+                    </div>
+
+                    <button
+                    onClick={() => toggleAudio(selectedSura, selectedAya)}
+                    disabled={audioLoading}
+                    className={`p-3 rounded-lg transition-all ${
+                        isPlaying
+                        ? 'bg-primary text-white shadow-lg scale-105'
+                        : 'bg-stone-100 text-[#57534E] hover:bg-stone-200'
+                    }`}
+                    >
+                    {audioLoading ? (
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
+                    ) : isPlaying ? (
+                        <Pause className="w-5 h-5 fill-current" />
+                    ) : (
+                        <Play className="w-5 h-5 fill-current" />
+                    )}
+                    </button>
+                </div>
+                )}
+            </div>
           </div>
 
           {/* Progress indicator */}
@@ -740,7 +757,7 @@ export default function QuranReader({ user }) {
               <div 
                 key={ayah.aya}
                 id={`ayah-${ayah.aya}`} 
-                className={`bg-white/80 backdrop-blur-sm border ${ayah.aya === selectedAya ? 'border-primary ring-1 ring-primary' : 'border-stone-200/60'} rounded-2xl p-6 shadow-card transition-all duration-300`}
+                className={`bg-white/80 backdrop-blur-sm border ${ayah.aya === selectedAya ? 'border-primary ring-1 ring-primary' : 'border-stone-200/60'} rounded-2xl p-6 shadow-card transition-all duration-300 cursor-pointer`}
                 onClick={() => setSelectedAya(ayah.aya)}
               >
                 <div className="flex justify-between items-start mb-4">
@@ -773,11 +790,11 @@ export default function QuranReader({ user }) {
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedAya(ayah.aya);
-                                toggleAudio();
+                                toggleAudio(selectedSura, ayah.aya); // Pass specific ayah
                             }}
-                            className="p-2 text-stone-400 hover:text-primary transition-colors"
+                            className={`p-2 transition-colors ${selectedAya === ayah.aya && isPlaying ? 'text-primary' : 'text-stone-400 hover:text-primary'}`}
                         >
-                            {selectedAya === ayah.aya && isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                            {selectedAya === ayah.aya && isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
                         </button>
                      </div>
                  )}
