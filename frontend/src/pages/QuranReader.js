@@ -87,17 +87,21 @@ export default function QuranReader({ user }) {
       fetchContent();
       fetchSurahProgress();
     }
-  }, [selectedSura, selectedAya, preferences.reading_mode, preferences.ayahs_per_view, surahs]);
+  }, [selectedSura, selectedAya, preferences.reading_mode, preferences.ayahs_per_view, surahs, lang]);
 
-  // Audio effect to handle play/pause and source changes safely
+  // Enhanced Audio Effect
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const playAudio = async () => {
+    const handlePlayback = async () => {
       try {
         if (audioUrl && isPlaying) {
-          audio.src = audioUrl;
+          // Only set src if it's different to avoid reloading
+          if (audio.src !== audioUrl) {
+            audio.src = audioUrl;
+            audio.load(); // Explicitly load
+          }
           await audio.play();
         } else {
           audio.pause();
@@ -109,10 +113,12 @@ export default function QuranReader({ user }) {
       }
     };
 
-    playAudio();
+    handlePlayback();
 
     return () => {
-      audio.pause();
+      if (!isPlaying) {
+        audio.pause();
+      }
     };
   }, [audioUrl, isPlaying]);
 
@@ -227,13 +233,19 @@ export default function QuranReader({ user }) {
   const toggleAudio = async () => {
     if (isPlaying) {
       setIsPlaying(false);
-      setAudioUrl(null); // Clear URL to stop completely
+      // Don't nullify audioUrl immediately to allow resume if needed, but here we want to stop
+      // setAudioUrl(null); 
     } else {
-      const url = await fetchAudio(selectedSura, selectedAya);
-      if (url) {
-        setAudioUrl(url);
+      // If we have a URL for current ayah, just play
+      if (audioUrl && audioRef.current?.src === audioUrl) {
         setIsPlaying(true);
-        setCurrentRepeat(0); // Reset repeat count on manual start
+      } else {
+        const url = await fetchAudio(selectedSura, selectedAya);
+        if (url) {
+          setAudioUrl(url);
+          setIsPlaying(true);
+          setCurrentRepeat(0);
+        }
       }
     }
   };
@@ -244,7 +256,6 @@ export default function QuranReader({ user }) {
     // Hifz/Repeat Logic
     if (repeatMode !== 0) {
       if (repeatMode === -1 || currentRepeat < repeatMode - 1) {
-        // Increment repeat count and replay current ayah
         setCurrentRepeat(prev => prev + 1);
         const audio = audioRef.current;
         if (audio) {
@@ -259,32 +270,31 @@ export default function QuranReader({ user }) {
       }
     }
     
-    // Reset repeat count when moving to next ayah
     setCurrentRepeat(0);
 
-    // Auto-advance logic
     const currentSurah = surahs.find(s => s.number === selectedSura);
     if (!currentSurah) return;
 
     if (preferences.reading_mode === 'ayah') {
       if (selectedAya < currentSurah.total_ayahs) {
         const nextAyah = selectedAya + 1;
-        setSelectedAya(nextAyah);
-        // Pre-fetch and play next audio
+        // Important: Fetch audio FIRST, then update state to avoid race conditions
         const nextUrl = await fetchAudio(selectedSura, nextAyah);
+        
         if (nextUrl) {
-           setAudioUrl(nextUrl);
-           // isPlaying is already true, so effect will trigger play
+           setSelectedAya(nextAyah); // This triggers fetchContent
+           setAudioUrl(nextUrl);     // This triggers audio play
+           // isPlaying remains true
         } else {
            setIsPlaying(false);
         }
       } else if (selectedSura < 114) {
-        // Next Surah
         const nextSurah = selectedSura + 1;
-        setSelectedSura(nextSurah);
-        setSelectedAya(1);
         const nextUrl = await fetchAudio(nextSurah, 1);
-         if (nextUrl) {
+        
+        if (nextUrl) {
+           setSelectedSura(nextSurah);
+           setSelectedAya(1);
            setAudioUrl(nextUrl);
         } else {
            setIsPlaying(false);
@@ -293,7 +303,6 @@ export default function QuranReader({ user }) {
         setIsPlaying(false);
       }
     } else {
-      // In other modes, just stop for now or implement complex scrolling logic
       setIsPlaying(false);
     }
   };
@@ -315,7 +324,6 @@ export default function QuranReader({ user }) {
     const currentSurah = surahs.find(s => s.number === selectedSura);
     if (!currentSurah) return;
 
-    // Stop audio when manually navigating
     setIsPlaying(false);
     setAudioUrl(null);
 
@@ -343,7 +351,6 @@ export default function QuranReader({ user }) {
   };
 
   const handlePrevious = () => {
-    // Stop audio when manually navigating
     setIsPlaying(false);
     setAudioUrl(null);
 
