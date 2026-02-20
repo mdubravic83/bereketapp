@@ -120,8 +120,14 @@ export default function PrayerTimes({ user }) {
     setLoading(true);
     setError(null);
     try {
+      // Parse date for API
+      const dateObj = new Date(selectedDate);
+      const day = dateObj.getDate();
+      const month = dateObj.getMonth() + 1;
+      const year = dateObj.getFullYear();
+      
       const response = await axios.get(`${API}/prayer-times/city`, {
-        params: { city, country },
+        params: { city, country, day, month, year },
         withCredentials: true,
       });
       setPrayerData(response.data);
@@ -131,6 +137,26 @@ export default function PrayerTimes({ user }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const navigateDate = (direction) => {
+    const current = new Date(selectedDate);
+    current.setDate(current.getDate() + direction);
+    setSelectedDate(current.toISOString().split('T')[0]);
+  };
+
+  const goToToday = () => {
+    setSelectedDate(new Date().toISOString().split('T')[0]);
+  };
+
+  const formatDisplayDate = (dateStr) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString(lang === 'hr' ? 'hr-HR' : 'en-US', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
   };
 
   const fetchByGeolocation = async () => {
