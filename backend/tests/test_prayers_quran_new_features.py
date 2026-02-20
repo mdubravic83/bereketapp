@@ -16,22 +16,16 @@ TEST_PASSWORD = "TestPass123!"
 
 
 @pytest.fixture(scope="session")
-def session_token():
-    """Login and get session token for authenticated tests"""
-    response = requests.post(f"{BASE_URL}/api/auth/login", json={
+def auth_session():
+    """Login and get authenticated session with cookies"""
+    session = requests.Session()
+    response = session.post(f"{BASE_URL}/api/auth/login", json={
         "email": TEST_EMAIL,
         "password": TEST_PASSWORD
     })
     assert response.status_code == 200, f"Login failed: {response.text}"
-    
-    data = response.json()
-    return data["session_token"]
-
-
-@pytest.fixture(scope="session")
-def auth_headers(session_token):
-    """Return auth headers with session token"""
-    return {"Authorization": f"Bearer {session_token}"}
+    print(f"✓ Login successful")
+    return session
 
 
 # ==================== Public API Tests ====================
@@ -95,9 +89,9 @@ def test_prayer_times_includes_sunrise():
 
 # ==================== Authenticated API Tests ====================
 
-def test_get_prayer_settings(auth_headers):
+def test_get_prayer_settings(auth_session):
     """Test GET /api/prayer-settings"""
-    response = requests.get(f"{BASE_URL}/api/prayer-settings", headers=auth_headers)
+    response = auth_session.get(f"{BASE_URL}/api/prayer-settings")
     
     assert response.status_code == 200
     
@@ -113,13 +107,12 @@ def test_get_prayer_settings(auth_headers):
     print(f"✓ Prayer settings retrieved with all adjustment fields")
 
 
-def test_update_prayer_adjustment(auth_headers):
+def test_update_prayer_adjustment(auth_session):
     """Test POST /api/prayer-settings - update time adjustment"""
     # Set Fajr adjustment to +2 minutes
-    response = requests.post(f"{BASE_URL}/api/prayer-settings", 
-        headers=auth_headers,
-        json={"fajr_adjustment": 2}
-    )
+    response = auth_session.post(f"{BASE_URL}/api/prayer-settings", json={
+        "fajr_adjustment": 2
+    })
     
     assert response.status_code == 200
     
@@ -129,15 +122,14 @@ def test_update_prayer_adjustment(auth_headers):
     print(f"✓ Updated Fajr adjustment to +2 minutes")
     
     # Reset it back to 0
-    requests.post(f"{BASE_URL}/api/prayer-settings", 
-        headers=auth_headers,
-        json={"fajr_adjustment": 0}
-    )
+    auth_session.post(f"{BASE_URL}/api/prayer-settings", json={
+        "fajr_adjustment": 0
+    })
 
 
-def test_get_listened_today(auth_headers):
+def test_get_listened_today(auth_session):
     """Test GET /api/quran/listened-today"""
-    response = requests.get(f"{BASE_URL}/api/quran/listened-today", headers=auth_headers)
+    response = auth_session.get(f"{BASE_URL}/api/quran/listened-today")
     
     assert response.status_code == 200
     
@@ -149,19 +141,16 @@ def test_get_listened_today(auth_headers):
     print(f"✓ Listened today: {data['count']} ayahs")
 
 
-def test_log_listened_ayah_and_bereket_points(auth_headers):
+def test_log_listened_ayah_and_bereket_points(auth_session):
     """Test POST /api/quran/listened - log listening and award points"""
     import random
     random_ayah = random.randint(1, 7)
     
-    response = requests.post(f"{BASE_URL}/api/quran/listened", 
-        headers=auth_headers,
-        json={
-            "surah_number": 1,
-            "ayah_number": random_ayah,
-            "reciter_id": "ar.alafasy"
-        }
-    )
+    response = auth_session.post(f"{BASE_URL}/api/quran/listened", json={
+        "surah_number": 1,
+        "ayah_number": random_ayah,
+        "reciter_id": "ar.alafasy"
+    })
     
     assert response.status_code == 200
     
@@ -176,9 +165,9 @@ def test_log_listened_ayah_and_bereket_points(auth_headers):
     print(f"  - Bereket points earned: {data['bereket_points_earned']}")
 
 
-def test_prayers_simple_tracking_no_times(auth_headers):
+def test_prayers_simple_tracking_no_times(auth_session):
     """Test GET /api/prayers/today - simple prayer tracking"""
-    response = requests.get(f"{BASE_URL}/api/prayers/today", headers=auth_headers)
+    response = auth_session.get(f"{BASE_URL}/api/prayers/today")
     
     assert response.status_code == 200
     
@@ -195,12 +184,12 @@ def test_prayers_simple_tracking_no_times(auth_headers):
     print(f"✓ Prayers tracking has 5 prayers (no sunrise, no times)")
 
 
-def test_update_prayer_completed(auth_headers):
+def test_update_prayer_completed(auth_session):
     """Test POST /api/prayers/update"""
-    response = requests.post(f"{BASE_URL}/api/prayers/update",
-        headers=auth_headers,
-        json={"prayer_name": "dhuhr", "completed": True}
-    )
+    response = auth_session.post(f"{BASE_URL}/api/prayers/update", json={
+        "prayer_name": "dhuhr",
+        "completed": True
+    })
     
     assert response.status_code == 200
     
@@ -210,9 +199,9 @@ def test_update_prayer_completed(auth_headers):
     print(f"✓ Updated Dhuhr to completed")
 
 
-def test_quran_preferences_includes_font_style(auth_headers):
+def test_quran_preferences_includes_font_style(auth_session):
     """Test GET /api/quran/preferences"""
-    response = requests.get(f"{BASE_URL}/api/quran/preferences", headers=auth_headers)
+    response = auth_session.get(f"{BASE_URL}/api/quran/preferences")
     
     assert response.status_code == 200
     
@@ -220,36 +209,25 @@ def test_quran_preferences_includes_font_style(auth_headers):
     assert "preferred_reciter" in prefs
     assert "show_translation" in prefs
     assert "show_arabic" in prefs
-    # arabic_font_style may or may not be present initially
     
     print(f"✓ Quran preferences retrieved")
 
 
-def test_update_arabic_font_style(auth_headers):
+def test_update_arabic_font_style(auth_session):
     """Test POST /api/quran/preferences - update arabic_font_style"""
     # Update to IndoPak font
-    response = requests.post(f"{BASE_URL}/api/quran/preferences",
-        headers=auth_headers,
-        json={"arabic_font_style": "indopak"}
-    )
+    response = auth_session.post(f"{BASE_URL}/api/quran/preferences", json={
+        "arabic_font_style": "indopak"
+    })
     
     assert response.status_code == 200
     
-    prefs = response.json()
-    # The preferences endpoint should store and return the font style
-    # Even if it returns different fields, the POST should work
-    
-    print(f"✓ Updated Arabic font style preference")
-    
-    # Verify by getting preferences again
-    response2 = requests.get(f"{BASE_URL}/api/quran/preferences", headers=auth_headers)
-    prefs2 = response2.json()
+    print(f"✓ Updated Arabic font style preference to IndoPak")
     
     # Reset to uthmani
-    requests.post(f"{BASE_URL}/api/quran/preferences",
-        headers=auth_headers,
-        json={"arabic_font_style": "uthmani"}
-    )
+    auth_session.post(f"{BASE_URL}/api/quran/preferences", json={
+        "arabic_font_style": "uthmani"
+    })
 
 
 if __name__ == "__main__":
