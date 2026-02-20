@@ -88,14 +88,11 @@ class BereketAppAPITester:
         
         return False
 
-    def test_login_user(self):
-        """Test user login (alternative to registration)"""
-        if not self.user_data:
-            return False
-            
+    def test_login_existing_user(self):
+        """Test login with existing test user from review request"""
         login_data = {
-            "email": self.user_data['email'],
-            "password": "testpass123"
+            "email": "test2026feb@test.com",
+            "password": "TestPass123!"
         }
         
         try:
@@ -107,18 +104,24 @@ class BereketAppAPITester:
             
             if response.status_code == 200:
                 data = response.json()
-                if 'session_token' in data:
+                if 'session_token' in data and 'user' in data:
                     self.session_token = data['session_token']
-                    self.log_result("User Login", True, "Login successful")
+                    self.user_data = data['user']
+                    
+                    # Debug: Print cookies received
+                    print(f"DEBUG: Cookies received: {response.cookies}")
+                    print(f"DEBUG: Session jar: {self.session.cookies}")
+                    
+                    self.log_result("Login Existing User", True, f"Logged in as: {self.user_data.get('email')}")
                     return True
                 else:
-                    self.log_result("User Login", False, error_msg="Missing session_token in login response")
+                    self.log_result("Login Existing User", False, error_msg="Missing user or session_token in response")
             else:
                 error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
-                self.log_result("User Login", False, error_msg=f"Login failed: {error_detail}")
+                self.log_result("Login Existing User", False, error_msg=f"Login failed: {error_detail}")
                 
         except Exception as e:
-            self.log_result("User Login", False, error_msg=f"Login request failed: {str(e)}")
+            self.log_result("Login Existing User", False, error_msg=f"Login request failed: {str(e)}")
         
         return False
 
