@@ -749,7 +749,7 @@ export default function QuranReader({ user }) {
 
                 {preferences.show_arabic && (
                   <p className={`text-2xl md:text-3xl ${fontClass} leading-[2.2] text-right mb-4`} dir="rtl">
-                    {ayah.text}
+                    {ayah.arabic_text}
                   </p>
                 )}
 
