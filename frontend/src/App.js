@@ -1,11 +1,10 @@
-import '@/App.css';
-import '@/i18n';
+import './App.css';
+import './i18n';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import Prayers from './pages/Prayers';
 import Sadaqah from './pages/Sadaqah';
 import GoodDeeds from './pages/GoodDeeds';
 import Dhikr from './pages/Dhikr';
