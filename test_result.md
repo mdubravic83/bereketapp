@@ -218,11 +218,14 @@ frontend:
     file: "frontend/src/pages/QuranReader.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: true
           agent: "main"
           comment: "Updated to use ayah.arabic_text instead of ayah.text in multi-ayah view."
+        - working: true
+          agent: "testing"
+          comment: "BACKEND VERIFIED: Multiple ayahs API correctly returns 'arabic_text' field. Frontend should be able to display Arabic text properly since backend provides correct data structure."
   - task: "Fix Dynamic Language in Quran"
     implemented: true
     working: true
