@@ -605,6 +605,37 @@ class BereketAPITester:
         
         return False
 
+    def test_prayer_endpoints_integrity(self):
+        """Verify that other prayer endpoints are still working after the fix"""
+        if not self.session_token:
+            return False
+            
+        # Test multiple prayer-related endpoints to ensure they still work
+        endpoints_to_test = [
+            ("/prayers/today", "Today's Prayers"),
+            ("/prayer-times/city?city=Sarajevo&country=Bosnia and Herzegovina", "Prayer Times City"),
+            ("/dhikr/today", "Dhikr Counter"),
+        ]
+        
+        all_passed = True
+        
+        for endpoint, test_name in endpoints_to_test:
+            try:
+                response = self.session.get(f"{self.api_url}{endpoint}", timeout=10)
+                
+                if response.status_code == 200:
+                    self.log_result(f"Prayer Integrity - {test_name}", True, "Endpoint working correctly")
+                else:
+                    error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                    self.log_result(f"Prayer Integrity - {test_name}", False, error_msg=f"Failed: {error_detail}")
+                    all_passed = False
+                    
+            except Exception as e:
+                self.log_result(f"Prayer Integrity - {test_name}", False, error_msg=f"Request failed: {str(e)}")
+                all_passed = False
+        
+        return all_passed
+
     def test_quran_preferences(self):
         """Test Quran user preferences functionality - CRITICAL TEST for ObjectId serialization fix"""
         if not self.session_token:
