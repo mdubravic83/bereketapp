@@ -791,27 +791,21 @@ export default function QuranReader({ user }) {
                 >
                     <ChevronLeft className="w-5 h-5" />
                 </button>
-                <select
-                value={selectedSura}
-                onChange={(e) => {
-                    setSelectedSura(parseInt(e.target.value));
-                    setSelectedAya(1);
-                    setAudioUrl(null);
-                    setIsPlaying(false);
-                }}
-                className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg min-w-0 text-[#292524] text-base appearance-none"
-                style={{ WebkitAppearance: 'menulist', color: '#292524' }}
+                
+                {/* Surah Display - Custom Button instead of Select */}
+                <button
+                  onClick={() => setShowSurahPicker(true)}
+                  className="flex-1 px-4 py-3 bg-white border border-stone-200 rounded-lg text-center hover:bg-stone-50 transition-colors"
                 >
-                {surahs.length === 0 ? (
-                    <option value="">{lang === 'hr' ? 'Učitavanje...' : 'Loading...'}</option>
-                ) : (
-                    surahs.map(surah => (
-                        <option key={surah.number} value={surah.number} style={{ color: '#292524' }}>
-                            {surah.number}. {surah.name}
-                        </option>
-                    ))
-                )}
-                </select>
+                  {surahs.length === 0 ? (
+                    <span className="text-[#A8A29E]">{lang === 'hr' ? 'Učitavanje...' : 'Loading...'}</span>
+                  ) : (
+                    <span className="text-[#292524] font-medium">
+                      {selectedSura}. {currentSurah?.name || ''}
+                    </span>
+                  )}
+                </button>
+                
                 <button 
                     onClick={handleNext}
                     className="p-3 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
@@ -829,13 +823,17 @@ export default function QuranReader({ user }) {
                         max={currentSurah.total_ayahs}
                         value={selectedAya}
                         onChange={(e) => {
-                        setSelectedAya(parseInt(e.target.value) || 1);
-                        setAudioUrl(null);
-                        setIsPlaying(false);
+                          const val = parseInt(e.target.value) || 1;
+                          setSelectedAya(Math.min(val, currentSurah.total_ayahs));
+                          setAudioUrl(null);
+                          setIsPlaying(false);
                         }}
-                        className="w-full px-4 py-3 bg-white border border-stone-200 rounded-lg text-center"
+                        className="w-full px-4 py-3 bg-white border border-stone-200 rounded-lg text-center text-[#292524]"
                         placeholder={lang === 'hr' ? 'Ajet' : 'Ayah'}
                     />
+                    <p className="text-xs text-center text-[#A8A29E] mt-1">
+                      {lang === 'hr' ? `od ${currentSurah.total_ayahs} ajeta` : `of ${currentSurah.total_ayahs} ayahs`}
+                    </p>
                 </div>
                 )}
 
