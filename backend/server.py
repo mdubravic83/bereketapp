@@ -1697,13 +1697,20 @@ async def get_surah_translation(
 async def get_prayer_times_by_city(
     city: str,
     country: str,
-    method: int = 2
+    method: int = 2,
+    day: Optional[int] = None,
+    month: Optional[int] = None,
+    year: Optional[int] = None
 ):
-    today = datetime.now(timezone.utc).strftime("%d-%m-%Y")
+    # Use provided date or today's date
+    if day and month and year:
+        date_str = f"{day:02d}-{month:02d}-{year}"
+    else:
+        date_str = datetime.now(timezone.utc).strftime("%d-%m-%Y")
     
     try:
         async with httpx.AsyncClient() as http_client:
-            url = f"https://api.aladhan.com/v1/timingsByCity/{today}"
+            url = f"https://api.aladhan.com/v1/timingsByCity/{date_str}"
             params = {
                 "city": city,
                 "country": country,
