@@ -508,17 +508,56 @@ export default function QuranReader({ user }) {
 
   const markAsRead = async (startAyah, endAyah, isMemorized = false) => {
     setMarkingProgress(true);
+    
+    // Optimistic update - immediately update UI
+    setSurahProgress(prev => {
+      const newReadAyahs = [...(prev.read_ayahs || [])];
+      const newMemorizedAyahs = [...(prev.memorized_ayahs || [])];
+      
+      for (let ayah = startAyah; ayah <= endAyah; ayah++) {
+        if (!newReadAyahs.includes(ayah)) {
+          newReadAyahs.push(ayah);
+        }
+        if (isMemorized && !newMemorizedAyahs.includes(ayah)) {
+          newMemorizedAyahs.push(ayah);
+        }
+      }
+      
+      return {
+        ...prev,
+        read_ayahs: newReadAyahs.sort((a, b) => a - b),
+        memorized_ayahs: newMemorizedAyahs.sort((a, b) => a - b),
+        total_read: newReadAyahs.length,
+        total_memorized: newMemorizedAyahs.length
+      };
+    });
+    
     try {
-      await axios.post(`${API}/quran/reading-progress`, {
+      const response = await axios.post(`${API}/quran/reading-progress`, {
         surah_number: selectedSura,
         ayah_start: startAyah,
         ayah_end: endAyah,
         is_memorized: isMemorized
       }, { withCredentials: true });
       
+      // Show success toast
+      const points = response.data.bereket_points_earned || 0;
+      const message = isMemorized 
+        ? (lang === 'hr' ? `Ajet ${startAyah} označen kao naučen! +${points} bodova` : `Ayah ${startAyah} marked as memorized! +${points} points`)
+        : (lang === 'hr' ? `Ajet ${startAyah} označen kao pročitan! +${points} bodova` : `Ayah ${startAyah} marked as read! +${points} points`);
+      
+      toast.success(message, {
+        icon: <CheckCircle className="w-5 h-5 text-green-500" />,
+        duration: 2000
+      });
+      
+      // Refresh progress from server to ensure consistency
       await fetchSurahProgress();
     } catch (error) {
       console.error('Error marking progress:', error);
+      toast.error(lang === 'hr' ? 'Greška pri spremanju napretka' : 'Error saving progress');
+      // Revert optimistic update on error
+      await fetchSurahProgress();
     } finally {
       setMarkingProgress(false);
     }
