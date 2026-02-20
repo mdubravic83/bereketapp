@@ -979,6 +979,76 @@ class QuranAudioAPITester:
         
         return False
 
+    def test_quran_audio_endpoint(self):
+        """Test fetching specific ayah audio URL - main requirement from review"""
+        if not self.session_token:
+            self.log_result("Quran Audio URL Fetch", False, error_msg="No session token available")
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            # Test Al-Fatihah (Surah 1), Ayah 1 with Mishary Alafasy reciter
+            reciter_id = "ar.alafasy"
+            surah_number = 1
+            ayah_number = 1
+            
+            response = self.session.get(
+                f"{self.api_url}/quran/audio/{reciter_id}/{surah_number}/{ayah_number}",
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                audio_data = response.json()
+                if 'audio_url' in audio_data and audio_data['audio_url']:
+                    self.log_result("Quran Audio URL Fetch", True, f"Audio URL retrieved: {audio_data['audio_url'][:50]}...")
+                    return True
+                else:
+                    self.log_result("Quran Audio URL Fetch", False, error_msg="No audio_url in response")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Quran Audio URL Fetch", False, error_msg=f"Failed to fetch audio: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Audio URL Fetch", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_user_preferences_endpoint(self):
+        """Test fetching user preferences - main requirement from review"""
+        if not self.session_token:
+            self.log_result("User Preferences Fetch", False, error_msg="No session token available")
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            response = self.session.get(
+                f"{self.api_url}/quran/preferences",
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                prefs_data = response.json()
+                expected_keys = ['user_id', 'preferred_reciter', 'show_translation', 'show_arabic', 'reading_mode']
+                
+                missing_keys = [key for key in expected_keys if key not in prefs_data]
+                if not missing_keys:
+                    self.log_result("User Preferences Fetch", True, f"Preferences retrieved with reciter: {prefs_data.get('preferred_reciter')}")
+                    return True
+                else:
+                    self.log_result("User Preferences Fetch", False, error_msg=f"Missing keys: {missing_keys}")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("User Preferences Fetch", False, error_msg=f"Failed to fetch preferences: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("User Preferences Fetch", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
     def run_all_tests(self):
         """Run all API tests"""
         print("🚀 Starting Bereket API Tests...")
