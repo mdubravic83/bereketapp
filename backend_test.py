@@ -653,6 +653,15 @@ class BereketAPITester:
         self.test_daily_content()
         self.test_duas_endpoint()
         
+        # NEW Prayer Times and Quran Audio functionalities
+        print("\n🕌 Testing Prayer Times & Quran Audio Features...")
+        print("-" * 50)
+        self.test_prayer_times_city()
+        self.test_prayer_settings()
+        self.test_quran_reciters()
+        self.test_quran_surahs()
+        self.test_quran_audio_api()
+        
         # Cleanup
         self.test_logout()
         
