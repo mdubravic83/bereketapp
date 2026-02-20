@@ -640,18 +640,21 @@ export default function QuranReader({ user }) {
                      <Repeat className="w-4 h-4" />
                      {lang === 'hr' ? 'Hifz Mode (Ponavljanje)' : 'Hifz Mode (Repeat)'}
                    </label>
-                   <select
-                     value={repeatMode}
-                     onChange={(e) => setRepeatMode(Number(e.target.value))}
-                     className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
-                     style={{ WebkitAppearance: 'menulist', color: '#292524' }}
-                   >
+                   <div className="grid grid-cols-3 gap-2">
                      {REPEAT_OPTIONS.map(opt => (
-                       <option key={opt.value} value={opt.value} style={{ color: '#292524' }}>
+                       <button
+                         key={opt.value}
+                         onClick={() => setRepeatMode(opt.value)}
+                         className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                           repeatMode === opt.value
+                             ? 'bg-accent text-white'
+                             : 'bg-stone-100 text-[#292524] hover:bg-stone-200'
+                         }`}
+                       >
                          {lang === 'hr' ? opt.label_hr : opt.label_en}
-                       </option>
+                       </button>
                      ))}
-                   </select>
+                   </div>
                 </div>
 
                 {/* Ayahs per view */}
@@ -660,16 +663,21 @@ export default function QuranReader({ user }) {
                     <label className="block text-sm font-medium text-[#292524] mb-2">
                       {lang === 'hr' ? 'Broj ajeta' : 'Ayahs per view'}
                     </label>
-                    <select
-                      value={preferences.ayahs_per_view}
-                      onChange={(e) => savePreferences({ ayahs_per_view: parseInt(e.target.value) })}
-                      className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg outline-none focus:ring-2 focus:ring-primary/20 text-[#292524] text-base"
-                      style={{ WebkitAppearance: 'menulist', color: '#292524' }}
-                    >
+                    <div className="flex flex-wrap gap-2">
                       {[3, 5, 10, 15, 20].map(n => (
-                        <option key={n} value={n} style={{ color: '#292524' }}>{n} {lang === 'hr' ? 'ajeta' : 'ayahs'}</option>
+                        <button
+                          key={n}
+                          onClick={() => savePreferences({ ayahs_per_view: n })}
+                          className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                            preferences.ayahs_per_view === n
+                              ? 'bg-primary text-white'
+                              : 'bg-stone-100 text-[#292524] hover:bg-stone-200'
+                          }`}
+                        >
+                          {n}
+                        </button>
                       ))}
-                    </select>
+                    </div>
                   </div>
                 )}
 
