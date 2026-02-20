@@ -604,6 +604,111 @@ class BereketAPITester:
         
         return False
 
+    def test_quran_preferences(self):
+        """Test Quran user preferences functionality - CRITICAL TEST for ObjectId serialization fix"""
+        if not self.session_token:
+            return False
+            
+        try:
+            # Test getting Quran preferences (this was causing 520 error)
+            response = self.session.get(f"{self.api_url}/quran/preferences", timeout=10)
+            
+            if response.status_code == 200:
+                preferences = response.json()
+                required_fields = ['user_id', 'preferred_reciter', 'show_translation', 'show_arabic', 
+                                 'reading_mode', 'ayahs_per_view', 'last_surah', 'last_ayah']
+                if all(field in preferences for field in required_fields):
+                    self.log_result("Get Quran Preferences", True, f"Retrieved preferences for user {preferences['user_id']}")
+                    
+                    # Test updating Quran preferences
+                    update_data = {
+                        "preferred_reciter": "ar.abdulbasitmurattal",
+                        "show_translation": False,
+                        "show_arabic": True,
+                        "reading_mode": "page",
+                        "ayahs_per_view": 3,
+                        "last_surah": 2,
+                        "last_ayah": 5
+                    }
+                    
+                    update_response = self.session.post(
+                        f"{self.api_url}/quran/preferences",
+                        json=update_data,
+                        timeout=10
+                    )
+                    
+                    if update_response.status_code == 200:
+                        updated_prefs = update_response.json()
+                        if (updated_prefs.get('preferred_reciter') == "ar.abdulbasitmurattal" and 
+                            updated_prefs.get('show_translation') == False and 
+                            updated_prefs.get('reading_mode') == "page" and
+                            updated_prefs.get('ayahs_per_view') == 3):
+                            self.log_result("Update Quran Preferences", True, "Preferences updated successfully")
+                            
+                            # Test getting updated preferences to ensure persistence
+                            verify_response = self.session.get(f"{self.api_url}/quran/preferences", timeout=10)
+                            if verify_response.status_code == 200:
+                                verified_prefs = verify_response.json()
+                                if (verified_prefs.get('preferred_reciter') == "ar.abdulbasitmurattal" and
+                                    verified_prefs.get('reading_mode') == "page"):
+                                    self.log_result("Verify Quran Preferences Persistence", True, "Preferences persisted correctly")
+                                    return True
+                                else:
+                                    self.log_result("Verify Quran Preferences Persistence", False, error_msg="Preferences not persisted correctly")
+                            else:
+                                error_detail = verify_response.json().get('detail', 'Unknown error') if verify_response.content else f"Status {verify_response.status_code}"
+                                self.log_result("Verify Quran Preferences Persistence", False, error_msg=f"Failed to verify preferences: {error_detail}")
+                        else:
+                            self.log_result("Update Quran Preferences", False, error_msg="Preference updates not reflected correctly")
+                    else:
+                        error_detail = update_response.json().get('detail', 'Unknown error') if update_response.content else f"Status {update_response.status_code}"
+                        self.log_result("Update Quran Preferences", False, error_msg=f"Failed to update preferences: {error_detail}")
+                else:
+                    self.log_result("Get Quran Preferences", False, error_msg="Missing required fields in preferences")
+            elif response.status_code == 520:
+                self.log_result("Get Quran Preferences", False, error_msg="520 error - ObjectId serialization issue NOT FIXED")
+                return False
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Get Quran Preferences", False, error_msg=f"Failed to get preferences: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Preferences", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_quran_font_styles(self):
+        """Test Quran font styles endpoint"""
+        try:
+            response = self.session.get(f"{self.api_url}/quran/font-styles", timeout=10)
+            
+            if response.status_code == 200:
+                font_styles = response.json()
+                if isinstance(font_styles, list) and len(font_styles) > 0:
+                    first_style = font_styles[0]
+                    required_fields = ['id', 'name', 'name_ar']
+                    if all(field in first_style for field in required_fields):
+                        # Check for expected font styles
+                        style_ids = [s['id'] for s in font_styles]
+                        expected_styles = ['uthmani', 'indopak', 'simple', 'tajweed']
+                        if all(style in style_ids for style in expected_styles):
+                            self.log_result("Quran Font Styles", True, f"Retrieved {len(font_styles)} font styles")
+                            return True
+                        else:
+                            self.log_result("Quran Font Styles", False, error_msg="Missing expected font styles")
+                    else:
+                        self.log_result("Quran Font Styles", False, error_msg="Missing required fields in font style data")
+                else:
+                    self.log_result("Quran Font Styles", False, error_msg="Empty or invalid font styles response")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Quran Font Styles", False, error_msg=f"Failed to get font styles: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Quran Font Styles", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
     def test_logout(self):
         """Test logout functionality"""
         if not self.session_token:
