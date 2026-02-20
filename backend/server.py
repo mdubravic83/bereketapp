@@ -1101,14 +1101,15 @@ async def get_ayah_translation(
             response.raise_for_status()
             
             data = response.json()
+            ayah_data = data.get("result", {})
             
             result = QuranAyahTranslation(
                 sura=sura_number,
                 aya=aya_number,
-                arabic_text=data.get("arabic_text"),
-                translation=data.get("translation", ""),
-                translator_name=data.get("translator", "Besim Korkut"),
-                footnotes=data.get("footnotes")
+                arabic_text=ayah_data.get("arabic_text"),
+                translation=ayah_data.get("translation", ""),
+                translator_name="Besim Korkut",
+                footnotes=ayah_data.get("footnotes")
             )
             
             return result
