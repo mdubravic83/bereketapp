@@ -12,16 +12,6 @@ import uuid
 from datetime import datetime, timezone, timedelta
 import httpx
 import bcrypt
-from bson import ObjectId
-from fastapi.encoders import jsonable_encoder
-
-# Custom JSON encoder for ObjectId
-class JSONEncoder:
-    @staticmethod
-    def default(obj):
-        if isinstance(obj, ObjectId):
-            return str(obj)
-        return obj
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
