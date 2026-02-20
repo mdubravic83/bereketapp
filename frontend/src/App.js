@@ -20,13 +20,14 @@ import ProtectedRoute from './components/ProtectedRoute';
 function AppRouter() {
   const location = useLocation();
 
-  if (location.hash?.includes('session_id=')) {
+  if (location.hash?.includes('session_id=') || location.search?.includes('session_id=')) {
     return <AuthCallback />;
   }
 
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/auth-callback" element={<AuthCallback />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route
