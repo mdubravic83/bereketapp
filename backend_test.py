@@ -618,18 +618,23 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
+        headers = {"Authorization": f"Bearer {self.session_token}"}
+        
         # Test multiple prayer-related endpoints to ensure they still work
         endpoints_to_test = [
-            ("/prayers/today", "Today's Prayers"),
-            ("/prayer-times/city?city=Sarajevo&country=Bosnia and Herzegovina", "Prayer Times City"),
-            ("/dhikr/today", "Dhikr Counter"),
+            ("/prayers/today", "Today's Prayers", True),
+            ("/prayer-times/city?city=Sarajevo&country=Bosnia and Herzegovina", "Prayer Times City", False),
+            ("/dhikr/today", "Dhikr Counter", True),
         ]
         
         all_passed = True
         
-        for endpoint, test_name in endpoints_to_test:
+        for endpoint, test_name, needs_auth in endpoints_to_test:
             try:
-                response = self.session.get(f"{self.api_url}{endpoint}", timeout=10)
+                if needs_auth:
+                    response = self.session.get(f"{self.api_url}{endpoint}", headers=headers, timeout=10)
+                else:
+                    response = self.session.get(f"{self.api_url}{endpoint}", timeout=10)
                 
                 if response.status_code == 200:
                     self.log_result(f"Prayer Integrity - {test_name}", True, "Endpoint working correctly")
