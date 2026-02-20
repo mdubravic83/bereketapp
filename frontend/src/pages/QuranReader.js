@@ -375,47 +375,60 @@ export default function QuranReader({ user }) {
     const currentSurah = surahs.find(s => s.number === selectedSura);
     if (!currentSurah) return;
 
+    const playingAyah = currentPlayingAyah?.ayah || selectedAya;
+    const playingSurah = currentPlayingAyah?.surah || selectedSura;
+
     if (preferences.reading_mode === 'ayah') {
-      if (selectedAya < currentSurah.total_ayahs) {
-        const nextAyah = selectedAya + 1;
+      if (playingAyah < currentSurah.total_ayahs) {
+        const nextAyah = playingAyah + 1;
         
-        // Fetch audio for next ayah
-        const nextUrl = await fetchAudio(selectedSura, nextAyah);
+        // Fetch audio for next ayah (will use preloaded if available)
+        const nextUrl = await fetchAudio(playingSurah, nextAyah);
         
         if (nextUrl) {
            setSelectedAya(nextAyah); 
-           setAudioUrl(nextUrl);     
+           setAudioUrl(nextUrl);
+           setCurrentPlayingAyah({ surah: playingSurah, ayah: nextAyah });
            // isPlaying remains true, so effect will trigger play
         } else {
            setIsPlaying(false);
+           setCurrentPlayingAyah(null);
         }
-      } else if (selectedSura < 114) {
-        const nextSurah = selectedSura + 1;
+      } else if (playingSurah < 114) {
+        const nextSurah = playingSurah + 1;
         const nextUrl = await fetchAudio(nextSurah, 1);
         
         if (nextUrl) {
            setSelectedSura(nextSurah);
            setSelectedAya(1);
            setAudioUrl(nextUrl);
+           setCurrentPlayingAyah({ surah: nextSurah, ayah: 1 });
         } else {
            setIsPlaying(false);
+           setCurrentPlayingAyah(null);
         }
       } else {
         setIsPlaying(false);
+        setCurrentPlayingAyah(null);
       }
     } else {
-      // Logic for multi-ayah/surah view - should auto-scroll/highlight
-      if (selectedAya < currentSurah.total_ayahs) {
-         const nextAyah = selectedAya + 1;
-         const nextUrl = await fetchAudio(selectedSura, nextAyah);
+      // Logic for multi-ayah/surah view - auto-scroll and highlight
+      if (playingAyah < currentSurah.total_ayahs) {
+         const nextAyah = playingAyah + 1;
+         const nextUrl = await fetchAudio(playingSurah, nextAyah);
          if (nextUrl) {
             setSelectedAya(nextAyah);
             setAudioUrl(nextUrl);
+            setCurrentPlayingAyah({ surah: playingSurah, ayah: nextAyah });
+            // Auto-scroll to next ayah
+            setTimeout(() => scrollToAyah(nextAyah), 100);
          } else {
             setIsPlaying(false);
+            setCurrentPlayingAyah(null);
          }
       } else {
          setIsPlaying(false);
+         setCurrentPlayingAyah(null);
       }
     }
   };
