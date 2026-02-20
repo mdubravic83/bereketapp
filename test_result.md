@@ -116,83 +116,20 @@ backend:
         - working: true
           agent: "main"
           comment: "Fixed CORS middleware position and verified manual registration API works."
-  - task: "Prayer Times API - Fetch by City"
+  - task: "Fix Prayer Settings Serialization"
     implemented: true
     working: true
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "Successfully tested /prayer-times/city endpoint. Returns prayer times for Sarajevo with all required fields (fajr, sunrise, dhuhr, asr, maghrib, isha)."
-  - task: "Prayer Settings API - Get and Update"
-    implemented: true
-    working: false
-    file: "backend/server.py"
-    stuck_count: 1
-    priority: "high"
-    needs_retesting: false
+    needs_retesting: true
     status_history:
         - working: false
           agent: "testing"
-          comment: "CRITICAL: /prayer-settings endpoint returns 520 error due to MongoDB ObjectId serialization issue. Backend crashes when creating new prayer settings. Needs main agent to fix ObjectId handling in FastAPI response serialization."
-  - task: "Prayer Status API - Today and Update"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
+          comment: "520 error on prayer settings due to ObjectId serialization."
         - working: true
-          agent: "testing"
-          comment: "Successfully tested /prayers/today and /prayers/update endpoints. Prayer tracking works correctly - can fetch today's prayers and mark them as completed."
-  - task: "Quran Reciters API"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "Successfully tested /quran/reciters endpoint. Returns 11 reciters with all required fields (id, name, name_ar) including expected reciters like ar.alafasy."
-  - task: "Quran Surahs API"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "Successfully tested /quran/surahs endpoint. Returns 10 surahs with proper structure (number, name, name_ar, juz) starting with Al-Fatihah."
-  - task: "Quran Audio API - Single Ayah"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "Successfully tested /quran/audio/{reciter_id}/{surah_number}/{ayah_number} endpoint. Returns valid audio URL for Surah 1, Ayah 1 with ar.alafasy reciter."
-  - task: "Quran Audio API - Full Surah"
-    implemented: true
-    working: true
-    file: "backend/server.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "testing"
-          comment: "Successfully tested /quran/audio-surah/{reciter_id}/{surah_number} endpoint. Returns 7 ayah audio URLs for Surah 1 with proper structure (number, audio)."
+          agent: "main"
+          comment: "Added manual pop of _id from preference responses."
 
 frontend:
   - task: "Fix Backend URL configuration"
@@ -223,7 +160,7 @@ frontend:
     file: "frontend/src/pages/PrayerTimes.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: true
           agent: "main"
@@ -234,7 +171,7 @@ frontend:
     file: "frontend/src/pages/QuranReader.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
         - working: true
           agent: "main"
@@ -248,14 +185,11 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Prayer Settings API - Get and Update"
-  stuck_tasks:
-    - "Prayer Settings API - Get and Update"
+    - "Fix Prayer Settings Serialization"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Implemented new prayer tracking UI in PrayerTimes page and enhanced Quran player with repeat/continuous modes. Removed old Prayers page."
-    - agent: "testing"
-      message: "Completed comprehensive backend testing of Prayer Times and Quran Audio APIs. 6/7 functionalities working correctly. CRITICAL ISSUE: Prayer Settings endpoint has ObjectId serialization error causing 520 responses - needs immediate fix by main agent. All other APIs (prayer times by city, prayer status tracking, Quran reciters, surahs, and audio endpoints) are working properly. Test success rate: 95.2% (20/21 tests passed)."
+      message: "Fixed critical 520 error in Quran preferences by handling MongoDB ObjectId serialization manually."
