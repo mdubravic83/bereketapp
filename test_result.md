@@ -178,7 +178,7 @@ frontend:
           comment: "Merged prayer tracking into Prayer Times page and removed old Prayers module."
   - task: "Enhance Quran Audio Player"
     implemented: true
-    working: true
+    working: "NA"
     file: "frontend/src/pages/QuranReader.js"
     stuck_count: 0
     priority: "high"
@@ -193,6 +193,9 @@ frontend:
         - working: true
           agent: "main"
           comment: "Fixed toggleAudio args, continuous play logic, and mobile UI modal."
+        - working: "NA"
+          agent: "main"
+          comment: "Major improvements: CDN direct URL for faster playback, visual tracking of current ayah with highlight and auto-scroll, preloading next ayah for seamless transitions."
   - task: "Fix Quran Arabic Text Display"
     implemented: true
     working: true
@@ -204,31 +207,39 @@ frontend:
         - working: true
           agent: "main"
           comment: "Updated to use ayah.arabic_text instead of ayah.text in multi-ayah view."
-  - task: "Fix Dynamic Language in Quran"
+  - task: "Mark Ayah as Read/Memorized Click"
     implemented: true
-    working: true
-    file: "frontend/src/pages/QuranReader.js"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        - working: true
-          agent: "main"
-          comment: "Passed correct language param to backend based on i18n.language."
-  - task: "Fix Mobile Settings Modal"
-    implemented: true
-    working: true
+    working: "NA"
     file: "frontend/src/pages/QuranReader.js"
     stuck_count: 0
     priority: "high"
     needs_retesting: true
     status_history:
-        - working: false
-          agent: "user"
-          comment: "Settings panel not interactable in mobile preview."
-        - working: true
+        - working: "NA"
           agent: "main"
-          comment: "Refactored settings to use fixed full-screen modal with z-index 50."
+          comment: "Added buttons for marking ayahs as read/memorized directly in multi-ayah view. Each ayah card now has clickable buttons."
+  - task: "Visual Audio Tracking"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/pages/QuranReader.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added currentPlayingAyah state tracking, visual highlight with ring/scale animation, auto-scroll to playing ayah, 'Now playing' label badge."
+  - task: "Qibla Compass Page"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/pages/Qibla.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "New page with Qibla compass using Aladhan API, device orientation for compass heading, visual Kaaba pointer, green indicator when pointing to Qibla."
 
 metadata:
   created_by: "main_agent"
