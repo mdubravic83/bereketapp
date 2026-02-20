@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Registration fails (manual and Google)"
+user_problem_statement: "Enhance Prayer and Quran modules"
 
 backend:
   - task: "Fix CORS and Backend URL for Registration"
@@ -140,20 +140,43 @@ frontend:
         - working: true
           agent: "main"
           comment: "Added support for query parameters in session_id extraction."
+  - task: "Consolidate Prayer Modules"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/PrayerTimes.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Merged prayer tracking into Prayer Times page and removed old Prayers module."
+  - task: "Enhance Quran Audio Player"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/QuranReader.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Added continuous play, repeat/hifz mode, and fixed audio interruption error."
 
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 1
+  test_sequence: 2
   run_ui: false
 
 test_plan:
   current_focus:
-    - "Fix Backend URL configuration"
+    - "Consolidate Prayer Modules"
+    - "Enhance Quran Audio Player"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
     - agent: "main"
-      message: "Fixed registration issues by correcting backend URL in frontend .env and improving auth callback logic."
+      message: "Implemented new prayer tracking UI in PrayerTimes page and enhanced Quran player with repeat/continuous modes. Removed old Prayers page."
