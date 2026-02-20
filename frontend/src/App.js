@@ -112,6 +112,22 @@ function AppRouter() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/journal"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <Journal user={user} />}
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/planner"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <Planner user={user} />}
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }
