@@ -4,7 +4,7 @@ import Layout from '../components/Layout';
 import axios from 'axios';
 import { 
   Clock, MapPin, Sun, Sunrise, Moon, CloudSun, Sunset, 
-  Settings, Plus, Minus, Check, CheckCircle2 
+  Settings, Plus, Minus, Check, CheckCircle2, ChevronLeft, ChevronRight, Calendar
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -59,13 +59,20 @@ export default function PrayerTimes({ user }) {
   const [error, setError] = useState(null);
   const [showSettings, setShowSettings] = useState(false);
   const [updating, setUpdating] = useState(null);
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
   const lang = i18n.language;
+  const isToday = selectedDate === new Date().toISOString().split('T')[0];
 
   useEffect(() => {
     fetchSettings();
-    fetchPrayersStatus();
   }, []);
+
+  useEffect(() => {
+    if (isToday) {
+      fetchPrayersStatus();
+    }
+  }, [selectedDate]);
 
   useEffect(() => {
     if (settings) {
@@ -78,7 +85,7 @@ export default function PrayerTimes({ user }) {
     if (city && country) {
       fetchPrayerTimes();
     }
-  }, [city, country]);
+  }, [city, country, selectedDate]);
 
   const fetchSettings = async () => {
     try {
