@@ -194,6 +194,65 @@ export default function PrayerTimes({ user }) {
     });
   };
 
+  const selectLocation = (selectedCity, selectedCountry) => {
+    setCity(selectedCity);
+    setCountry(selectedCountry);
+    setShowLocationPicker(false);
+    setLocationSearch('');
+    // Save to settings
+    saveSettings({ default_city: selectedCity, default_country: selectedCountry });
+    toast.success(lang === 'hr' ? `Lokacija: ${selectedCity}` : `Location: ${selectedCity}`);
+  };
+
+  const useCurrentLocation = async () => {
+    if (!navigator.geolocation) {
+      toast.error(lang === 'hr' ? 'Geolokacija nije podržana' : 'Geolocation not supported');
+      return;
+    }
+
+    setGeoLoading(true);
+    
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          // Use reverse geocoding to get city name
+          const { latitude, longitude } = position.coords;
+          
+          // Try to get city name using a free geocoding service
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
+          );
+          const data = await response.json();
+          
+          const cityName = data.address?.city || data.address?.town || data.address?.village || data.address?.municipality || 'Unknown';
+          const countryName = data.address?.country || 'Unknown';
+          
+          setCity(cityName);
+          setCountry(countryName);
+          setShowLocationPicker(false);
+          saveSettings({ default_city: cityName, default_country: countryName });
+          toast.success(lang === 'hr' ? `Lokacija: ${cityName}` : `Location: ${cityName}`);
+        } catch (error) {
+          console.error('Geocoding error:', error);
+          toast.error(lang === 'hr' ? 'Greška pri određivanju lokacije' : 'Error determining location');
+        } finally {
+          setGeoLoading(false);
+        }
+      },
+      (error) => {
+        console.error('Geolocation error:', error);
+        toast.error(lang === 'hr' ? 'Omogućite pristup lokaciji' : 'Please enable location access');
+        setGeoLoading(false);
+      },
+      { enableHighAccuracy: true }
+    );
+  };
+
+  const filteredCities = WORLD_CITIES.filter(c =>
+    c.city.toLowerCase().includes(locationSearch.toLowerCase()) ||
+    c.country.toLowerCase().includes(locationSearch.toLowerCase())
+  );
+
   const fetchByGeolocation = async () => {
     if (!navigator.geolocation) {
       setError(lang === 'hr' ? 'Geolokacija nije podržana' : 'Geolocation not supported');
