@@ -646,16 +646,18 @@ class BereketAPITester:
         if not self.session_token:
             return False
             
+        headers = {"Authorization": f"Bearer {self.session_token}"}
+            
         try:
             # Test getting Quran preferences (this was causing 520 error)
-            response = self.session.get(f"{self.api_url}/quran/preferences", timeout=10)
+            response = self.session.get(f"{self.api_url}/quran/preferences", headers=headers, timeout=10)
             
             if response.status_code == 200:
                 preferences = response.json()
                 required_fields = ['user_id', 'preferred_reciter', 'show_translation', 'show_arabic', 
                                  'reading_mode', 'ayahs_per_view', 'last_surah', 'last_ayah']
                 if all(field in preferences for field in required_fields):
-                    self.log_result("Get Quran Preferences", True, f"Retrieved preferences for user {preferences['user_id']}")
+                    self.log_result("Get Quran Preferences", True, f"Retrieved preferences for user {preferences['user_id']} - ObjectId fix working")
                     
                     # Test updating Quran preferences
                     update_data = {
@@ -671,6 +673,7 @@ class BereketAPITester:
                     update_response = self.session.post(
                         f"{self.api_url}/quran/preferences",
                         json=update_data,
+                        headers=headers,
                         timeout=10
                     )
                     
@@ -683,7 +686,7 @@ class BereketAPITester:
                             self.log_result("Update Quran Preferences", True, "Preferences updated successfully")
                             
                             # Test getting updated preferences to ensure persistence
-                            verify_response = self.session.get(f"{self.api_url}/quran/preferences", timeout=10)
+                            verify_response = self.session.get(f"{self.api_url}/quran/preferences", headers=headers, timeout=10)
                             if verify_response.status_code == 200:
                                 verified_prefs = verify_response.json()
                                 if (verified_prefs.get('preferred_reciter') == "ar.abdulbasitmurattal" and
@@ -697,6 +700,9 @@ class BereketAPITester:
                                 self.log_result("Verify Quran Preferences Persistence", False, error_msg=f"Failed to verify preferences: {error_detail}")
                         else:
                             self.log_result("Update Quran Preferences", False, error_msg="Preference updates not reflected correctly")
+                    elif update_response.status_code == 520:
+                        self.log_result("Update Quran Preferences", False, error_msg="520 error on UPDATE - ObjectId serialization issue in update operation")
+                        return False
                     else:
                         error_detail = update_response.json().get('detail', 'Unknown error') if update_response.content else f"Status {update_response.status_code}"
                         self.log_result("Update Quran Preferences", False, error_msg=f"Failed to update preferences: {error_detail}")
