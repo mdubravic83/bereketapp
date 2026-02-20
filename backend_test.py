@@ -128,6 +128,8 @@ class BereketAppAPITester:
             self.log_result("Register Test User", False, error_msg=f"Request failed: {str(e)}")
         
         return False
+
+    def test_login_existing_user(self):
         """Test login with existing test user from review request"""
         login_data = {
             "email": "test2026feb@test.com",
