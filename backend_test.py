@@ -1218,8 +1218,8 @@ class BereketAppAPITester:
         return False
 
     def run_all_tests(self):
-        """Run all API tests focusing on Quran Audio Player verification"""
-        print("🚀 Starting Quran Audio Player Backend Verification Tests...")
+        """Run all API tests focusing on Review Request Requirements"""
+        print("🚀 Starting Bereket App Backend API Tests...")
         print("=" * 60)
         
         # Basic connectivity
@@ -1227,31 +1227,35 @@ class BereketAppAPITester:
             print("❌ Cannot continue - API server not accessible")
             return False
         
-        # Authentication flow
-        if not self.test_register_user():
-            print("❌ Cannot continue - User registration failed")
+        # Authentication with existing test user
+        if not self.test_login_existing_user():
+            print("❌ Cannot continue - Login with test user failed")
             return False
         
         if not self.test_get_me():
             print("❌ Cannot continue - Authentication validation failed")
             return False
         
-        # MAIN REVIEW REQUIREMENTS: Quran Audio Player endpoint testing
-        print("\n🎵 REVIEW REQUIREMENTS: Testing Quran Audio Player Endpoints...")
+        # MAIN REVIEW REQUIREMENTS: Test specific endpoints
+        print("\n🎯 REVIEW REQUIREMENTS: Testing Specific Backend APIs...")
         print("=" * 60)
-        print("1. Fetching specific ayah audio URL")
-        print("2. Fetching user preferences")
+        print("1. Authentication with test2026feb@test.com")
+        print("2. Quran Reading Progress API")
+        print("3. Quran Listened API")
+        print("4. Prayer Times API")
         print("-" * 60)
         
         # Required tests from review request
-        audio_test_passed = self.test_quran_audio_endpoint()
-        preferences_test_passed = self.test_user_preferences_endpoint()
+        reading_progress_post = self.test_quran_reading_progress()
+        reading_progress_get = self.test_quran_reading_progress_get()
+        listened_post = self.test_quran_listened_api()
+        listened_get = self.test_quran_listened_today()
+        prayer_times = self.test_prayer_times_sarajevo()
         
         # Additional supporting tests for comprehensive validation
         print("\n🔧 Additional Supporting Tests...")
         print("-" * 40)
-        self.test_quran_reciters()
-        self.test_quran_preferences()
+        self.test_get_me()  # Verify session still works
         
         # Cleanup
         self.test_logout()
@@ -1262,10 +1266,13 @@ class BereketAppAPITester:
         print(f"📈 Success Rate: {success_rate:.1f}%")
         
         # Specific validation for review requirements
-        if audio_test_passed and preferences_test_passed:
-            print("✅ REVIEW REQUIREMENTS SATISFIED: Both audio URL and preferences endpoints working")
+        critical_tests = [reading_progress_post, reading_progress_get, listened_post, listened_get, prayer_times]
+        critical_passed = sum(critical_tests)
+        
+        if critical_passed == len(critical_tests):
+            print("✅ REVIEW REQUIREMENTS SATISFIED: All critical endpoints working")
         else:
-            print("❌ REVIEW REQUIREMENTS NOT MET: One or more critical endpoints failing")
+            print(f"❌ REVIEW REQUIREMENTS PARTIALLY MET: {critical_passed}/{len(critical_tests)} critical endpoints working")
         
         return self.tests_passed == self.tests_run
 
