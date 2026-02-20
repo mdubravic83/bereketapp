@@ -102,6 +102,14 @@ function AppRouter() {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/qibla"
+        element={
+          <ProtectedRoute>
+            {({ user }) => <Qibla user={user} />}
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }
