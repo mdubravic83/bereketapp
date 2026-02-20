@@ -76,7 +76,7 @@ def test_quran_preferences_fix():
         # Split response and status code
         lines = stdout.strip().split('\\n')
         status_code = lines[-1]
-        response_body = '\\n'.join(lines[:-1]) if len(lines) > 1 else ""
+        response_body = '\\n'.join(lines[:-1]) if len(lines) > 1 else "" if len(lines) > 1 else ""
         
         if status_code == "520":
             print("❌ CRITICAL: 520 error still occurring - ObjectId serialization NOT FIXED")
@@ -118,7 +118,7 @@ def test_quran_preferences_fix():
         
         lines = stdout.strip().split('\\n')
         status_code = lines[-1]
-        response_body = '\\n'.join(lines[:-1])
+        response_body = '\\n'.join(lines[:-1]) if len(lines) > 1 else ""
         
         if status_code == "520":
             print("❌ CRITICAL: 520 error on UPDATE - ObjectId serialization issue in update operation")
@@ -162,7 +162,7 @@ def test_quran_preferences_fix():
         
         lines = stdout.strip().split('\\n')
         status_code = lines[-1]
-        response_body = '\\n'.join(lines[:-1])
+        response_body = '\\n'.join(lines[:-1]) if len(lines) > 1 else ""
         
         if status_code == "520":
             print("❌ Prayer settings still has 520 error - ObjectId issue not fully fixed")
