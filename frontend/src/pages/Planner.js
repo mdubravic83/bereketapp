@@ -71,8 +71,8 @@ export default function Planner({ user }) {
 
   useEffect(() => {
     fetchEvents();
+    fetchPrayerTimes(); // Always fetch prayer times for the add prayers button
     if (viewMode === 'day') {
-      fetchPrayerTimes();
       fetchPrayerLog();
     }
   }, [selectedDate, viewMode]);
