@@ -1163,6 +1163,280 @@ class BereketAppAPITester:
         
         return False
 
+    def test_daily_summary_api(self):
+        """Test Daily Summary API - GET /api/bereket/daily-summary"""
+        if not self.session_token:
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            response = self.session.get(
+                f"{self.api_url}/bereket/daily-summary",
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                summary = response.json()
+                required_fields = ['total_points', 'level', 'level_emoji', 'quran', 'prayers_completed', 'dhikr_count', 'activities_logged']
+                if all(field in summary for field in required_fields):
+                    quran_data = summary['quran']
+                    quran_required = ['listened_today', 'total_read', 'total_memorized']
+                    if all(field in quran_data for field in quran_required):
+                        self.log_result("Daily Summary API", True, 
+                                      f"Retrieved daily summary: {summary['total_points']} points, level: {summary['level']}")
+                        return True
+                    else:
+                        self.log_result("Daily Summary API", False, error_msg="Missing required Quran fields in summary")
+                else:
+                    self.log_result("Daily Summary API", False, error_msg="Missing required fields in daily summary")
+            else:
+                error_detail = response.json().get('detail', 'Unknown error') if response.content else f"Status {response.status_code}"
+                self.log_result("Daily Summary API", False, error_msg=f"Failed to get daily summary: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Daily Summary API", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_custom_activities_apis(self):
+        """Test Custom Activities APIs - GET, POST, DELETE /api/bereket/custom-activities"""
+        if not self.session_token:
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            # Test GET custom activities
+            get_response = self.session.get(
+                f"{self.api_url}/bereket/custom-activities",
+                headers=headers,
+                timeout=10
+            )
+            
+            if get_response.status_code == 200:
+                activities = get_response.json()
+                self.log_result("Get Custom Activities", True, f"Retrieved {len(activities)} custom activities")
+                
+                # Test POST create custom activity
+                new_activity = {
+                    "name_en": "Test Activity",
+                    "name_hr": "Test Aktivnost", 
+                    "base_points": 2,
+                    "icon": "star"
+                }
+                
+                post_response = self.session.post(
+                    f"{self.api_url}/bereket/custom-activities",
+                    json=new_activity,
+                    headers=headers,
+                    timeout=10
+                )
+                
+                if post_response.status_code == 200:
+                    created_activity = post_response.json()
+                    if 'activity_id' in created_activity and created_activity.get('name_en') == "Test Activity":
+                        activity_id = created_activity['activity_id']
+                        self.log_result("Create Custom Activity", True, f"Created activity: {activity_id}")
+                        
+                        # Test DELETE custom activity
+                        delete_response = self.session.delete(
+                            f"{self.api_url}/bereket/custom-activities/{activity_id}",
+                            headers=headers,
+                            timeout=10
+                        )
+                        
+                        if delete_response.status_code == 200:
+                            delete_data = delete_response.json()
+                            if 'message' in delete_data:
+                                self.log_result("Delete Custom Activity", True, f"Deleted activity: {activity_id}")
+                                return True
+                            else:
+                                self.log_result("Delete Custom Activity", False, error_msg="Invalid delete response")
+                        else:
+                            error_detail = delete_response.json().get('detail', 'Unknown error') if delete_response.content else f"Status {delete_response.status_code}"
+                            self.log_result("Delete Custom Activity", False, error_msg=f"Failed to delete activity: {error_detail}")
+                    else:
+                        self.log_result("Create Custom Activity", False, error_msg="Invalid activity creation response")
+                else:
+                    error_detail = post_response.json().get('detail', 'Unknown error') if post_response.content else f"Status {post_response.status_code}"
+                    self.log_result("Create Custom Activity", False, error_msg=f"Failed to create activity: {error_detail}")
+            else:
+                error_detail = get_response.json().get('detail', 'Unknown error') if get_response.content else f"Status {get_response.status_code}"
+                self.log_result("Get Custom Activities", False, error_msg=f"Failed to get activities: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Custom Activities APIs", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_journal_apis(self):
+        """Test Journal APIs - GET, POST, GET by date /api/journal/entries"""
+        if not self.session_token:
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            # Test GET journal entries
+            get_response = self.session.get(
+                f"{self.api_url}/journal/entries",
+                headers=headers,
+                timeout=10
+            )
+            
+            if get_response.status_code == 200:
+                entries = get_response.json()
+                self.log_result("Get Journal Entries", True, f"Retrieved {len(entries)} journal entries")
+                
+                # Test POST create journal entry
+                new_entry = {
+                    "title": "Test Entry",
+                    "content": "Test content",
+                    "mood": "grateful",
+                    "niyyah": "Test intention",
+                    "shukr": "Test gratitude"
+                }
+                
+                post_response = self.session.post(
+                    f"{self.api_url}/journal/entries",
+                    json=new_entry,
+                    headers=headers,
+                    timeout=10
+                )
+                
+                if post_response.status_code == 200:
+                    created_entry = post_response.json()
+                    if 'entry_id' in created_entry and created_entry.get('title') == "Test Entry":
+                        entry_date = created_entry.get('date')
+                        self.log_result("Create Journal Entry", True, f"Created entry: {created_entry['entry_id']}")
+                        
+                        # Test GET journal entry by date
+                        if entry_date:
+                            date_response = self.session.get(
+                                f"{self.api_url}/journal/entries/{entry_date}",
+                                headers=headers,
+                                timeout=10
+                            )
+                            
+                            if date_response.status_code == 200:
+                                date_entry = date_response.json()
+                                if date_entry and date_entry.get('title') == "Test Entry":
+                                    self.log_result("Get Journal Entry by Date", True, f"Retrieved entry for date: {entry_date}")
+                                    return True
+                                else:
+                                    self.log_result("Get Journal Entry by Date", False, error_msg="Entry not found or incorrect data")
+                            else:
+                                error_detail = date_response.json().get('detail', 'Unknown error') if date_response.content else f"Status {date_response.status_code}"
+                                self.log_result("Get Journal Entry by Date", False, error_msg=f"Failed to get entry by date: {error_detail}")
+                        else:
+                            self.log_result("Get Journal Entry by Date", False, error_msg="No date in created entry")
+                    else:
+                        self.log_result("Create Journal Entry", False, error_msg="Invalid entry creation response")
+                else:
+                    error_detail = post_response.json().get('detail', 'Unknown error') if post_response.content else f"Status {post_response.status_code}"
+                    self.log_result("Create Journal Entry", False, error_msg=f"Failed to create entry: {error_detail}")
+            else:
+                error_detail = get_response.json().get('detail', 'Unknown error') if get_response.content else f"Status {get_response.status_code}"
+                self.log_result("Get Journal Entries", False, error_msg=f"Failed to get entries: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Journal APIs", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
+    def test_planner_apis(self):
+        """Test Planner APIs - GET, POST, PUT complete, GET iCal /api/planner/events"""
+        if not self.session_token:
+            return False
+            
+        try:
+            headers = {'Authorization': f'Bearer {self.session_token}'}
+            
+            # Test GET planner events
+            get_response = self.session.get(
+                f"{self.api_url}/planner/events",
+                headers=headers,
+                timeout=10
+            )
+            
+            if get_response.status_code == 200:
+                events = get_response.json()
+                self.log_result("Get Planner Events", True, f"Retrieved {len(events)} planner events")
+                
+                # Test POST create planner event
+                new_event = {
+                    "title": "Fajr Prayer",
+                    "start_time": "2026-02-21T05:00",
+                    "event_type": "prayer",
+                    "reminder_minutes": 15
+                }
+                
+                post_response = self.session.post(
+                    f"{self.api_url}/planner/events",
+                    json=new_event,
+                    headers=headers,
+                    timeout=10
+                )
+                
+                if post_response.status_code == 200:
+                    created_event = post_response.json()
+                    if 'event_id' in created_event and created_event.get('title') == "Fajr Prayer":
+                        event_id = created_event['event_id']
+                        self.log_result("Create Planner Event", True, f"Created event: {event_id}")
+                        
+                        # Test PUT toggle complete
+                        complete_response = self.session.put(
+                            f"{self.api_url}/planner/events/{event_id}/complete",
+                            headers=headers,
+                            timeout=10
+                        )
+                        
+                        if complete_response.status_code == 200:
+                            complete_data = complete_response.json()
+                            if 'completed' in complete_data:
+                                self.log_result("Toggle Event Complete", True, f"Event completion toggled: {complete_data['completed']}")
+                                
+                                # Test GET iCal export
+                                ical_response = self.session.get(
+                                    f"{self.api_url}/planner/export/ical",
+                                    headers=headers,
+                                    timeout=15
+                                )
+                                
+                                if ical_response.status_code == 200:
+                                    content_type = ical_response.headers.get('content-type', '')
+                                    if 'text/calendar' in content_type:
+                                        ical_content = ical_response.text
+                                        if 'BEGIN:VCALENDAR' in ical_content and 'END:VCALENDAR' in ical_content:
+                                            self.log_result("Export iCal", True, "iCal export successful with correct content-type")
+                                            return True
+                                        else:
+                                            self.log_result("Export iCal", False, error_msg="Invalid iCal content format")
+                                    else:
+                                        self.log_result("Export iCal", False, error_msg=f"Incorrect content-type: {content_type}")
+                                else:
+                                    error_detail = ical_response.json().get('detail', 'Unknown error') if ical_response.content else f"Status {ical_response.status_code}"
+                                    self.log_result("Export iCal", False, error_msg=f"Failed to export iCal: {error_detail}")
+                            else:
+                                self.log_result("Toggle Event Complete", False, error_msg="Invalid complete response")
+                        else:
+                            error_detail = complete_response.json().get('detail', 'Unknown error') if complete_response.content else f"Status {complete_response.status_code}"
+                            self.log_result("Toggle Event Complete", False, error_msg=f"Failed to toggle complete: {error_detail}")
+                    else:
+                        self.log_result("Create Planner Event", False, error_msg="Invalid event creation response")
+                else:
+                    error_detail = post_response.json().get('detail', 'Unknown error') if post_response.content else f"Status {post_response.status_code}"
+                    self.log_result("Create Planner Event", False, error_msg=f"Failed to create event: {error_detail}")
+            else:
+                error_detail = get_response.json().get('detail', 'Unknown error') if get_response.content else f"Status {get_response.status_code}"
+                self.log_result("Get Planner Events", False, error_msg=f"Failed to get events: {error_detail}")
+                
+        except Exception as e:
+            self.log_result("Planner APIs", False, error_msg=f"Request failed: {str(e)}")
+        
+        return False
+
     def test_logout(self):
         """Test logout functionality"""
         if not self.session_token:
