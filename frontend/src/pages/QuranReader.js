@@ -1057,6 +1057,91 @@ export default function QuranReader({ user }) {
             )}
           </div>
         )}
+
+        {/* Fixed Audio Player Bar - Shows when playing in multi-ayah view */}
+        {isPlaying && currentPlayingAyah && preferences.reading_mode !== 'ayah' && (
+          <div className="fixed bottom-20 md:bottom-4 left-0 right-0 z-40 px-4">
+            <div className="max-w-2xl mx-auto bg-white/95 backdrop-blur-xl border border-stone-200 rounded-2xl shadow-xl p-4">
+              <div className="flex items-center gap-4">
+                {/* Ayah info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-[#292524] truncate">
+                    {currentSurah?.name} - {lang === 'hr' ? 'Ajet' : 'Ayah'} {currentPlayingAyah.ayah}
+                  </p>
+                  <p className="text-xs text-[#57534E]">
+                    {reciters.find(r => r.id === preferences.preferred_reciter)?.name || preferences.preferred_reciter}
+                  </p>
+                </div>
+
+                {/* Controls */}
+                <div className="flex items-center gap-2">
+                  {/* Previous Ayah */}
+                  <button
+                    onClick={() => {
+                      const prevAyah = currentPlayingAyah.ayah - 1;
+                      if (prevAyah >= 1) {
+                        toggleAudio(currentPlayingAyah.surah, prevAyah);
+                      }
+                    }}
+                    className="p-2 rounded-full bg-stone-100 hover:bg-stone-200 transition-colors"
+                    disabled={currentPlayingAyah.ayah <= 1}
+                  >
+                    <ChevronLeft className="w-5 h-5 text-[#57534E]" />
+                  </button>
+
+                  {/* Play/Pause */}
+                  <button
+                    onClick={() => setIsPlaying(!isPlaying)}
+                    className="p-3 rounded-full bg-primary text-white shadow-lg hover:bg-primary/90 transition-all"
+                  >
+                    {isPlaying ? (
+                      <Pause className="w-6 h-6" />
+                    ) : (
+                      <Play className="w-6 h-6" />
+                    )}
+                  </button>
+
+                  {/* Next Ayah */}
+                  <button
+                    onClick={() => {
+                      const nextAyah = currentPlayingAyah.ayah + 1;
+                      if (nextAyah <= (currentSurah?.total_ayahs || 999)) {
+                        toggleAudio(currentPlayingAyah.surah, nextAyah);
+                      }
+                    }}
+                    className="p-2 rounded-full bg-stone-100 hover:bg-stone-200 transition-colors"
+                  >
+                    <ChevronRight className="w-5 h-5 text-[#57534E]" />
+                  </button>
+
+                  {/* Stop */}
+                  <button
+                    onClick={() => {
+                      setIsPlaying(false);
+                      setCurrentPlayingAyah(null);
+                      setAudioUrl(null);
+                    }}
+                    className="p-2 rounded-full bg-stone-100 hover:bg-red-100 hover:text-red-500 transition-colors ml-2"
+                  >
+                    <span className="text-sm font-medium">✕</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Repeat indicator */}
+              {repeatMode !== 0 && (
+                <div className="mt-2 flex items-center gap-2 text-xs text-accent">
+                  <Repeat1 className="w-3 h-3" />
+                  <span>
+                    {repeatMode === -1 
+                      ? (lang === 'hr' ? 'Beskonačno ponavljanje' : 'Infinite repeat')
+                      : `${currentRepeat + 1}/${repeatMode}`}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </Layout>
   );
