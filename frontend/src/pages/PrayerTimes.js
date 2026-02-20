@@ -358,11 +358,15 @@ export default function PrayerTimes({ user }) {
             <h1 className="text-3xl md:text-4xl font-heading font-bold text-[#292524] mb-2">
               {lang === 'hr' ? 'Vaktija' : 'Prayer Times'}
             </h1>
-            <p className="text-[#57534E] font-body">
-              {lang === 'hr'
-                ? 'Dnevna vremena namaza za tvoju lokaciju'
-                : 'Daily prayer times for your location'}
-            </p>
+            {/* Location Display with Pin Icon */}
+            <button
+              onClick={() => setShowLocationPicker(true)}
+              className="flex items-center gap-2 text-[#57534E] hover:text-primary transition-colors"
+            >
+              <MapPin className="w-4 h-4" />
+              <span className="font-medium">{city}, {country}</span>
+              <span className="text-xs text-primary">({lang === 'hr' ? 'promijeni' : 'change'})</span>
+            </button>
           </div>
           <button
             onClick={() => setShowSettings(!showSettings)}
@@ -409,25 +413,13 @@ export default function PrayerTimes({ user }) {
           </button>
         </div>
 
-        {/* Settings Panel */}
+        {/* Settings Panel - Only Time Adjustments now */}
         {showSettings && (
           <div className="bg-white/80 backdrop-blur-sm border border-stone-200/60 rounded-2xl p-6 shadow-card mb-6">
             <h2 className="text-lg font-heading font-semibold text-[#292524] mb-4 flex items-center gap-2">
               <Settings className="w-5 h-5 text-primary" />
-              {lang === 'hr' ? 'Postavke vaktije' : 'Prayer Time Settings'}
+              {lang === 'hr' ? 'Korekcije vremena' : 'Time Adjustments'}
             </h2>
-
-            {/* City Selection */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-[#292524] mb-2">
-                {lang === 'hr' ? 'Lokacija' : 'Location'}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="flex-1 px-4 py-2 bg-white border border-stone-200 rounded-lg"
                   placeholder={lang === 'hr' ? 'Grad' : 'City'}
                 />
                 <input
