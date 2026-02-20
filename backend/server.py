@@ -1069,6 +1069,79 @@ async def create_daily_log(log: QuranDailyLogCreate, authorization: Optional[str
     
     return QuranDailyLog(**updated)
 
+QURAN_SURAHS_INFO = [
+    {"number": 1, "name": "Al-Fatihah", "name_arabic": "الفاتحة", "total_ayahs": 7, "revelation_place": "Makkah"},
+    {"number": 2, "name": "Al-Baqarah", "name_arabic": "البقرة", "total_ayahs": 286, "revelation_place": "Madinah"},
+    {"number": 3, "name": "Ali 'Imran", "name_arabic": "آل عمران", "total_ayahs": 200, "revelation_place": "Madinah"},
+    {"number": 4, "name": "An-Nisa", "name_arabic": "النساء", "total_ayahs": 176, "revelation_place": "Madinah"},
+    {"number": 5, "name": "Al-Ma'idah", "name_arabic": "المائدة", "total_ayahs": 120, "revelation_place": "Madinah"},
+    {"number": 6, "name": "Al-An'am", "name_arabic": "الأنعام", "total_ayahs": 165, "revelation_place": "Makkah"},
+    {"number": 7, "name": "Al-A'raf", "name_arabic": "الأعراف", "total_ayahs": 206, "revelation_place": "Makkah"},
+    {"number": 8, "name": "Al-Anfal", "name_arabic": "الأنفال", "total_ayahs": 75, "revelation_place": "Madinah"},
+    {"number": 9, "name": "At-Tawbah", "name_arabic": "التوبة", "total_ayahs": 129, "revelation_place": "Madinah"},
+    {"number": 10, "name": "Yunus", "name_arabic": "يونس", "total_ayahs": 109, "revelation_place": "Makkah"},
+]
+
+@api_router.get("/quran/surahs-info")
+async def get_surahs_info():
+    return QURAN_SURAHS_INFO
+
+@api_router.get("/quran/ayah-translation/{sura_number}/{aya_number}")
+async def get_ayah_translation(
+    sura_number: int,
+    aya_number: int,
+    language: str = "bosnian"
+):
+    translation_key = "bosnian_korkut" if language == "bosnian" else "croatian_korkut"
+    
+    try:
+        async with httpx.AsyncClient() as http_client:
+            url = f"https://quranenc.com/api/v1/translation/aya/{translation_key}/{sura_number}/{aya_number}"
+            response = await http_client.get(url, timeout=10.0)
+            response.raise_for_status()
+            
+            data = response.json()
+            
+            result = QuranAyahTranslation(
+                sura=sura_number,
+                aya=aya_number,
+                arabic_text=data.get("arabic_text"),
+                translation=data.get("translation", ""),
+                translator_name=data.get("translator", "Besim Korkut"),
+                footnotes=data.get("footnotes")
+            )
+            
+            return result
+    except Exception as e:
+        logger.error(f"Error fetching ayah translation: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch ayah translation")
+
+@api_router.get("/quran/surah-translation/{sura_number}")
+async def get_surah_translation(
+    sura_number: int,
+    language: str = "bosnian"
+):
+    translation_key = "bosnian_korkut" if language == "bosnian" else "croatian_korkut"
+    
+    try:
+        async with httpx.AsyncClient() as http_client:
+            url = f"https://quranenc.com/api/v1/translation/sura/{translation_key}/{sura_number}"
+            response = await http_client.get(url, timeout=15.0)
+            response.raise_for_status()
+            
+            data = response.json()
+            
+            result = {
+                "sura_number": sura_number,
+                "sura_info": next((s for s in QURAN_SURAHS_INFO if s["number"] == sura_number), None),
+                "ayahs": data.get("result", [])
+            }
+            
+            return result
+    except Exception as e:
+        logger.error(f"Error fetching surah translation: {e}")
+        raise HTTPException(status_code=500, detail="Failed to fetch surah translation")
+
 app.include_router(api_router)
 
 app.add_middleware(
