@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, Gem, Sparkles, LogOut, Globe, BookOpen, Clock } from 'lucide-react';
+import { Home, Gem, Sparkles, LogOut, Globe, BookOpen, Clock, Compass } from 'lucide-react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -30,9 +30,9 @@ export default function Layout({ children, user }) {
   const navItems = [
     { path: '/dashboard', icon: Home, label: t('dashboard') },
     { path: '/prayer-times', icon: Clock, label: i18n.language === 'hr' ? 'Vaktija' : 'Prayer Times' },
+    { path: '/qibla', icon: Compass, label: i18n.language === 'hr' ? 'Kibla' : 'Qibla' },
     { path: '/quran-reader', icon: BookOpen, label: i18n.language === 'hr' ? 'Kuran' : 'Quran' },
     { path: '/bereket', icon: Gem, label: i18n.language === 'hr' ? 'Bereket' : 'Barakah' },
-    { path: '/dhikr', icon: Sparkles, label: t('dhikr') },
   ];
 
   return (
