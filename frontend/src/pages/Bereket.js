@@ -416,7 +416,208 @@ export default function Bereket({ user }) {
             </li>
           </ul>
         </div>
+
+        {/* Custom Activities Section */}
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                <Star className="w-5 h-5 text-yellow-600" />
+              </div>
+              <div>
+                <h2 className="text-xl font-heading font-semibold text-[#292524]">
+                  {lang === 'hr' ? 'Moje Aktivnosti' : 'My Activities'}
+                </h2>
+                <p className="text-sm text-[#57534E]">
+                  {lang === 'hr' ? 'Prilagođene aktivnosti' : 'Custom activities'}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-yellow-100 text-yellow-700 rounded-lg font-medium hover:bg-yellow-200 transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              {lang === 'hr' ? 'Dodaj' : 'Add'}
+            </button>
+          </div>
+
+          {customActivities.length === 0 ? (
+            <div className="text-center py-8 bg-stone-50 rounded-xl border-2 border-dashed border-stone-200">
+              <Star className="w-10 h-10 text-stone-300 mx-auto mb-3" />
+              <p className="text-[#57534E]">
+                {lang === 'hr' ? 'Dodaj vlastite aktivnosti za praćenje' : 'Add your own activities to track'}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {customActivities.map((activity) => (
+                <div
+                  key={activity.activity_id}
+                  className={`bg-white border-2 rounded-xl p-5 transition-all hover:shadow-md ${
+                    isActivityLogged(activity.activity_id)
+                      ? 'border-yellow-500 bg-yellow-50'
+                      : 'border-stone-200'
+                  }`}
+                >
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl">
+                        {ACTIVITY_ICONS.find(i => i.id === activity.icon)?.icon || '⭐'}
+                      </span>
+                      <h3 className="font-heading font-semibold text-[#292524]">
+                        {lang === 'hr' ? activity.name_hr : activity.name_en}
+                      </h3>
+                    </div>
+                    {isActivityLogged(activity.activity_id) ? (
+                      <div className="flex items-center gap-1 text-yellow-600">
+                        <Check className="w-5 h-5" />
+                        <span className="font-bold">{getActivityPoints(activity.activity_id)}</span>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => logActivity(activity)}
+                        disabled={loading}
+                        className="p-2 rounded-full bg-yellow-100 hover:bg-yellow-200 text-yellow-600 transition-all active:scale-95"
+                      >
+                        <Plus className="w-5 h-5" />
+                      </button>
+                    )}
+                  </div>
+                  {(activity.description_hr || activity.description_en) && (
+                    <p className="text-sm text-[#57534E] mb-3">
+                      {lang === 'hr' ? activity.description_hr : activity.description_en}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#A8A29E]">+{activity.base_points} {lang === 'hr' ? 'bodova' : 'pts'}</span>
+                    <button
+                      onClick={() => deleteCustomActivity(activity.activity_id)}
+                      className="p-1 text-stone-400 hover:text-red-500 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Add Custom Activity Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowAddModal(false)}>
+          <div 
+            className="bg-white rounded-2xl w-full max-w-md p-6"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-heading font-bold text-[#292524]">
+                {lang === 'hr' ? 'Nova Aktivnost' : 'New Activity'}
+              </h2>
+              <button onClick={() => setShowAddModal(false)} className="p-2 hover:bg-stone-100 rounded-lg">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {/* Icon Selection */}
+              <div>
+                <label className="block text-sm font-medium text-[#292524] mb-2">
+                  {lang === 'hr' ? 'Ikona' : 'Icon'}
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {ACTIVITY_ICONS.map(icon => (
+                    <button
+                      key={icon.id}
+                      onClick={() => setNewActivity(prev => ({ ...prev, icon: icon.id }))}
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center text-xl transition-all ${
+                        newActivity.icon === icon.id 
+                          ? 'bg-yellow-100 ring-2 ring-yellow-500' 
+                          : 'bg-stone-100 hover:bg-stone-200'
+                      }`}
+                    >
+                      {icon.icon}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Name HR */}
+              <div>
+                <label className="block text-sm font-medium text-[#292524] mb-2">
+                  {lang === 'hr' ? 'Naziv (HR)' : 'Name (HR)'}
+                </label>
+                <input
+                  type="text"
+                  value={newActivity.name_hr}
+                  onChange={(e) => setNewActivity(prev => ({ ...prev, name_hr: e.target.value }))}
+                  className="w-full px-4 py-3 border border-stone-200 rounded-lg text-[#292524]"
+                  placeholder="npr. Posjeta rodbine"
+                />
+              </div>
+
+              {/* Name EN */}
+              <div>
+                <label className="block text-sm font-medium text-[#292524] mb-2">
+                  {lang === 'hr' ? 'Naziv (EN)' : 'Name (EN)'}
+                </label>
+                <input
+                  type="text"
+                  value={newActivity.name_en}
+                  onChange={(e) => setNewActivity(prev => ({ ...prev, name_en: e.target.value }))}
+                  className="w-full px-4 py-3 border border-stone-200 rounded-lg text-[#292524]"
+                  placeholder="e.g. Visit relatives"
+                />
+              </div>
+
+              {/* Points */}
+              <div>
+                <label className="block text-sm font-medium text-[#292524] mb-2">
+                  {lang === 'hr' ? 'Bodovi' : 'Points'}
+                </label>
+                <select
+                  value={newActivity.base_points}
+                  onChange={(e) => setNewActivity(prev => ({ ...prev, base_points: parseInt(e.target.value) }))}
+                  className="w-full px-4 py-3 border border-stone-200 rounded-lg text-[#292524]"
+                >
+                  {[1, 2, 3, 4, 5].map(n => (
+                    <option key={n} value={n}>{n} {lang === 'hr' ? 'bodova' : 'points'}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Description (optional) */}
+              <div>
+                <label className="block text-sm font-medium text-[#292524] mb-2">
+                  {lang === 'hr' ? 'Opis (opcionalno)' : 'Description (optional)'}
+                </label>
+                <textarea
+                  value={newActivity.description_hr}
+                  onChange={(e) => setNewActivity(prev => ({ ...prev, description_hr: e.target.value, description_en: e.target.value }))}
+                  className="w-full px-4 py-3 border border-stone-200 rounded-lg resize-none h-20 text-[#292524]"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="flex-1 py-3 bg-stone-100 text-[#57534E] rounded-lg font-medium"
+              >
+                {lang === 'hr' ? 'Odustani' : 'Cancel'}
+              </button>
+              <button
+                onClick={addCustomActivity}
+                className="flex-1 py-3 bg-primary text-white rounded-lg font-medium"
+              >
+                {lang === 'hr' ? 'Dodaj' : 'Add'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </Layout>
   );
 }
