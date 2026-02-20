@@ -469,8 +469,9 @@ class BereketAppAPITester:
             if response.status_code == 200:
                 progress_data = response.json()
                 # Check for the expected response structure from the backend
-                if 'message' in progress_data and 'bereket_points_earned' in progress_data:
-                    self.log_result("Mark Ayah as Read", True, f"Progress logged: {progress_data['message']}")
+                if 'progress' in progress_data and 'bereket_points_earned' in progress_data:
+                    progress_info = progress_data['progress']
+                    self.log_result("Mark Ayah as Read", True, f"Progress logged: {progress_info.get('progress_id', 'N/A')}")
                     
                     # Test marking ayah as memorized
                     memorized_log = {
@@ -489,11 +490,11 @@ class BereketAppAPITester:
                     
                     if memorized_response.status_code == 200:
                         memorized_data = memorized_response.json()
-                        if 'message' in memorized_data:
-                            self.log_result("Mark Ayah as Memorized", True, f"Memorization logged: {memorized_data['message']}")
+                        if 'progress' in memorized_data and memorized_data['progress'].get('is_memorized') is True:
+                            self.log_result("Mark Ayah as Memorized", True, f"Memorization logged: {memorized_data['progress'].get('progress_id', 'N/A')}")
                             return True
                         else:
-                            self.log_result("Mark Ayah as Memorized", False, error_msg="Invalid memorization response structure")
+                            self.log_result("Mark Ayah as Memorized", False, error_msg="Memorization flag not set correctly")
                     else:
                         error_detail = memorized_response.json().get('detail', 'Unknown error') if memorized_response.content else f"Status {memorized_response.status_code}"
                         self.log_result("Mark Ayah as Memorized", False, error_msg=f"Failed to log memorization: {error_detail}")
