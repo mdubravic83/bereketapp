@@ -68,6 +68,8 @@ export default function QuranReader({ user }) {
   const [audioUrl, setAudioUrl] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
+  const [currentPlayingAyah, setCurrentPlayingAyah] = useState(null); // Track which ayah is playing
+  const [preloadedAudio, setPreloadedAudio] = useState({}); // Cache preloaded audio URLs
   
   // Hifz Mode (Repeat)
   const [repeatMode, setRepeatMode] = useState(0); // 0 = no repeat, -1 = infinite, N = N times
@@ -77,6 +79,9 @@ export default function QuranReader({ user }) {
   const [surahProgress, setSurahProgress] = useState({ read_ayahs: [], memorized_ayahs: [] });
   const [listenedToday, setListenedToday] = useState([]);
   const [markingProgress, setMarkingProgress] = useState(false);
+  
+  // Refs for scrolling
+  const ayahRefs = useRef({});
 
   useEffect(() => {
     fetchSurahs();
