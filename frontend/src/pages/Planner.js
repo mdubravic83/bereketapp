@@ -398,17 +398,74 @@ export default function Planner({ user }) {
           </button>
         </div>
 
+        {/* Prayer Times Section (Day View Only) */}
+        {viewMode === 'day' && prayerTimes && (
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-heading font-semibold text-[#292524] flex items-center gap-2">
+                🕌 {lang === 'hr' ? 'Dnevni namazi' : 'Daily Prayers'}
+              </h3>
+              <button
+                onClick={() => setShowPrayerTimes(!showPrayerTimes)}
+                className="text-sm text-primary"
+              >
+                {showPrayerTimes 
+                  ? (lang === 'hr' ? 'Sakrij' : 'Hide') 
+                  : (lang === 'hr' ? 'Prikaži' : 'Show')}
+              </button>
+            </div>
+            
+            {showPrayerTimes && (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                {Object.entries(PRAYER_NAMES).filter(([key]) => key !== 'Sunrise').map(([key, prayer]) => (
+                  <button
+                    key={key}
+                    onClick={() => togglePrayer(key)}
+                    className={`p-4 rounded-xl text-center transition-all ${
+                      isPrayerCompleted(key)
+                        ? 'bg-green-100 border-2 border-green-500'
+                        : 'bg-white/80 border border-stone-200 hover:border-green-300'
+                    }`}
+                  >
+                    <span className="text-2xl mb-1 block">{prayer.icon}</span>
+                    <p className="font-medium text-[#292524]">
+                      {lang === 'hr' ? prayer.hr : prayer.en}
+                    </p>
+                    <p className="text-sm text-[#57534E]">
+                      {prayerTimes[key] || '--:--'}
+                    </p>
+                    {isPrayerCompleted(key) && (
+                      <Check className="w-4 h-4 text-green-500 mx-auto mt-1" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Events List */}
         <div className="space-y-4">
+          <h3 className="font-heading font-semibold text-[#292524] flex items-center gap-2">
+            📋 {viewMode === 'day' 
+              ? (lang === 'hr' ? 'Današnji događaji' : "Today's Events")
+              : viewMode === 'week'
+                ? (lang === 'hr' ? 'Tjedni događaji' : "Week's Events")
+                : (lang === 'hr' ? 'Mjesečni događaji' : "Month's Events")}
+          </h3>
+          
           {(viewMode === 'day' ? todayEvents : events).length === 0 ? (
-            <div className="text-center py-12 bg-white/80 rounded-xl">
-              <Calendar className="w-12 h-12 text-stone-300 mx-auto mb-4" />
-              <p className="text-[#57534E]">{lang === 'hr' ? 'Nema događaja' : 'No events'}</p>
+            <div className="text-center py-8 bg-white/80 rounded-xl border-2 border-dashed border-stone-200">
+              <Calendar className="w-10 h-10 text-stone-300 mx-auto mb-3" />
+              <p className="text-[#57534E] mb-3">
+                {lang === 'hr' ? 'Nema planiranih događaja' : 'No scheduled events'}
+              </p>
               <button
                 onClick={openNewEventModal}
-                className="mt-4 px-6 py-2 bg-primary text-white rounded-lg"
+                className="px-4 py-2 bg-primary text-white rounded-lg text-sm"
               >
-                {lang === 'hr' ? 'Dodaj prvi događaj' : 'Add first event'}
+                <Plus className="w-4 h-4 inline mr-1" />
+                {lang === 'hr' ? 'Dodaj događaj' : 'Add event'}
               </button>
             </div>
           ) : (
