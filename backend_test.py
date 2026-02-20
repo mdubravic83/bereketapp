@@ -424,25 +424,23 @@ class BereketAPITester:
         return False
 
     def test_prayer_settings(self):
-        """Test fetching and updating prayer settings"""
+        """Test fetching and updating prayer settings - VERIFYING ObjectId serialization fix"""
         if not self.session_token:
             return False
             
         try:
-            # Test getting prayer settings
+            # Test getting prayer settings (main agent claims this was fixed)
             response = self.session.get(f"{self.api_url}/prayer-settings", timeout=10)
             
-            # Note: Prayer settings endpoint is returning 520 error due to ObjectId serialization issue
-            # This is a known issue that needs to be fixed by the main agent
             if response.status_code == 520:
-                self.log_result("Prayer Settings (Known Issue)", False, error_msg="520 error - ObjectId serialization issue in backend, needs main agent fix")
+                self.log_result("Prayer Settings", False, error_msg="520 error - ObjectId serialization issue NOT FIXED")
                 return False
             
             if response.status_code == 200:
                 settings = response.json()
                 required_fields = ['user_id', 'fajr_adjustment', 'dhuhr_adjustment', 'asr_adjustment', 'maghrib_adjustment', 'isha_adjustment', 'default_city', 'default_country']
                 if all(field in settings for field in required_fields):
-                    self.log_result("Get Prayer Settings", True, f"Retrieved settings for {settings['default_city']}")
+                    self.log_result("Get Prayer Settings", True, f"Retrieved settings for {settings['default_city']} - ObjectId fix working")
                     
                     # Test updating prayer settings
                     update_data = {
@@ -467,6 +465,9 @@ class BereketAPITester:
                             return True
                         else:
                             self.log_result("Update Prayer Settings", False, error_msg="Settings update not reflected correctly")
+                    elif update_response.status_code == 520:
+                        self.log_result("Update Prayer Settings", False, error_msg="520 error on UPDATE - ObjectId serialization issue in update operation")
+                        return False
                     else:
                         error_detail = update_response.json().get('detail', 'Unknown error') if update_response.content else f"Status {update_response.status_code}"
                         self.log_result("Update Prayer Settings", False, error_msg=f"Failed to update settings: {error_detail}")
