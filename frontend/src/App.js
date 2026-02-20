@@ -14,6 +14,8 @@ import Quran from './pages/Quran';
 import QuranReader from './pages/QuranReader';
 import PrayerTimes from './pages/PrayerTimes';
 import Qibla from './pages/Qibla';
+import Journal from './pages/Journal';
+import Planner from './pages/Planner';
 import AuthCallback from './components/AuthCallback';
 import ProtectedRoute from './components/ProtectedRoute';
 
