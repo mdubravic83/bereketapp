@@ -550,6 +550,30 @@ export default function Planner({ user }) {
               : 'Export .ics file and import it into Outlook, Google Calendar, Apple Calendar, or any other calendar that supports iCal format.'}
           </p>
         </div>
+
+        {/* Auto-add Prayers Button */}
+        <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-xl">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-semibold text-green-800 mb-1">
+                🕌 {lang === 'hr' ? 'Dodaj namaze u kalendar' : 'Add prayers to calendar'}
+              </h3>
+              <p className="text-sm text-green-700">
+                {lang === 'hr' 
+                  ? 'Automatski dodaj sve namaze za odabrani dan s vremenima iz Vaktije'
+                  : 'Automatically add all prayers for selected day with times from Vaktija'}
+              </p>
+            </div>
+            <button
+              onClick={addPrayersToPlanner}
+              disabled={!prayerTimes}
+              className="px-4 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 transition-all flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              {lang === 'hr' ? 'Dodaj' : 'Add'}
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Event Modal */}
