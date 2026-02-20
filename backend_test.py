@@ -6,9 +6,9 @@ import json
 import time
 from datetime import datetime, timedelta
 
-class QuranAudioAPITester:
-    def __init__(self, base_url="http://localhost:8001"):
-        # Use localhost for testing since we're running inside the container
+class BereketAppAPITester:
+    def __init__(self, base_url="https://bereket-tracker.preview.emergentagent.com"):
+        # Use the production URL from frontend/.env
         self.base_url = base_url
         self.api_url = f"{self.base_url}/api"
         
