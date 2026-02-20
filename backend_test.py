@@ -1556,20 +1556,20 @@ class BereketAppAPITester:
             return False
         
         # MAIN REVIEW REQUIREMENTS: Test specific endpoints
-        print("\n🎯 REVIEW REQUIREMENTS: Testing Specific Backend APIs...")
+        print("\n🎯 REVIEW REQUIREMENTS: Testing New Backend APIs...")
         print("=" * 60)
         print("1. Authentication with test2026feb@test.com")
-        print("2. Quran Reading Progress API")
-        print("3. Quran Listened API")
-        print("4. Prayer Times API")
+        print("2. Daily Summary API")
+        print("3. Custom Activities APIs")
+        print("4. Journal APIs")
+        print("5. Planner APIs")
         print("-" * 60)
         
         # Required tests from review request
-        reading_progress_post = self.test_quran_reading_progress()
-        reading_progress_get = self.test_quran_reading_progress_get()
-        listened_post = self.test_quran_listened_api()
-        listened_get = self.test_quran_listened_today()
-        prayer_times = self.test_prayer_times_sarajevo()
+        daily_summary = self.test_daily_summary_api()
+        custom_activities = self.test_custom_activities_apis()
+        journal_apis = self.test_journal_apis()
+        planner_apis = self.test_planner_apis()
         
         # Additional supporting tests for comprehensive validation
         print("\n🔧 Additional Supporting Tests...")
@@ -1585,7 +1585,7 @@ class BereketAppAPITester:
         print(f"📈 Success Rate: {success_rate:.1f}%")
         
         # Specific validation for review requirements
-        critical_tests = [reading_progress_post, reading_progress_get, listened_post, listened_get, prayer_times]
+        critical_tests = [daily_summary, custom_activities, journal_apis, planner_apis]
         critical_passed = sum(critical_tests)
         
         if critical_passed == len(critical_tests):
