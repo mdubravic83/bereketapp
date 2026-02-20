@@ -1335,25 +1335,18 @@ async def get_prayer_times_by_coordinates(
 async def get_prayer_settings(authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
     user = await get_current_user(authorization, session_token)
     
-    settings = await db.prayer_settings.find_one({"user_id": user.user_id}, {"_id": 0})
-    
-    if not settings:
-        new_settings = {
-            "user_id": user.user_id,
-            "fajr_adjustment": 0,
-            "dhuhr_adjustment": 0,
-            "asr_adjustment": 0,
-            "maghrib_adjustment": 0,
-            "isha_adjustment": 0,
-            "default_city": "Sarajevo",
-            "default_country": "Bosnia and Herzegovina",
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }
-        # Insert without affecting the original dict
-        await db.prayer_settings.insert_one(new_settings.copy())
-        return new_settings
-    
-    return settings
+    # Return hardcoded response first to test if the issue is with the endpoint itself
+    return {
+        "user_id": user.user_id,
+        "fajr_adjustment": 0,
+        "dhuhr_adjustment": 0,
+        "asr_adjustment": 0,
+        "maghrib_adjustment": 0,
+        "isha_adjustment": 0,
+        "default_city": "Sarajevo",
+        "default_country": "Bosnia and Herzegovina",
+        "created_at": "2026-02-20T10:00:00Z"
+    }
 
 @api_router.post("/prayer-settings")
 async def update_prayer_settings(update: PrayerSettingsUpdate, authorization: Optional[str] = None, session_token: Optional[str] = Cookie(None)):
