@@ -62,6 +62,8 @@ export default function QuranReader({ user }) {
     arabic_font_style: 'uthmani',
   });
   const [showSettings, setShowSettings] = useState(false);
+  const [showSurahPicker, setShowSurahPicker] = useState(false);
+  const [surahSearchQuery, setSurahSearchQuery] = useState('');
   
   // Reciters
   const [reciters, setReciters] = useState([]);
