@@ -1182,6 +1182,92 @@ export default function QuranReader({ user }) {
             </div>
           </div>
         )}
+
+        {/* Surah Picker Modal */}
+        {showSurahPicker && (
+          <div 
+            className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center"
+            onClick={() => {
+              setShowSurahPicker(false);
+              setSurahSearchQuery('');
+            }}
+          >
+            <div 
+              className="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[80vh] overflow-hidden"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="p-4 border-b border-stone-200">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg font-heading font-bold text-[#292524]">
+                    {lang === 'hr' ? 'Odaberi suru' : 'Select Surah'}
+                  </h3>
+                  <button 
+                    onClick={() => {
+                      setShowSurahPicker(false);
+                      setSurahSearchQuery('');
+                    }}
+                    className="p-2 hover:bg-stone-100 rounded-lg"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={surahSearchQuery}
+                  onChange={(e) => setSurahSearchQuery(e.target.value)}
+                  placeholder={lang === 'hr' ? 'Pretraži sure...' : 'Search surahs...'}
+                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-lg text-[#292524]"
+                  autoFocus
+                />
+              </div>
+              
+              <div className="overflow-y-auto max-h-[60vh]">
+                {surahs
+                  .filter(surah => 
+                    surah.name.toLowerCase().includes(surahSearchQuery.toLowerCase()) ||
+                    surah.number.toString().includes(surahSearchQuery)
+                  )
+                  .map(surah => (
+                    <button
+                      key={surah.number}
+                      onClick={() => {
+                        setSelectedSura(surah.number);
+                        setSelectedAya(1);
+                        setAudioUrl(null);
+                        setIsPlaying(false);
+                        setShowSurahPicker(false);
+                        setSurahSearchQuery('');
+                      }}
+                      className={`w-full px-4 py-3 text-left flex items-center justify-between hover:bg-stone-50 transition-colors ${
+                        selectedSura === surah.number ? 'bg-primary/10' : ''
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                          selectedSura === surah.number 
+                            ? 'bg-primary text-white' 
+                            : 'bg-stone-100 text-[#57534E]'
+                        }`}>
+                          {surah.number}
+                        </span>
+                        <div>
+                          <p className={`font-medium ${selectedSura === surah.number ? 'text-primary' : 'text-[#292524]'}`}>
+                            {surah.name}
+                          </p>
+                          <p className="text-xs text-[#A8A29E]">
+                            {surah.total_ayahs} {lang === 'hr' ? 'ajeta' : 'ayahs'}
+                          </p>
+                        </div>
+                      </div>
+                      {selectedSura === surah.number && (
+                        <Check className="w-5 h-5 text-primary" />
+                      )}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Layout>
   );
